@@ -49,6 +49,30 @@ $navbar-text: $text-dark;
 $font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 $font-serif: 'Cormorant Garamond', Georgia, serif;
 
+:root {
+  --el-bg: #F8E5D7;
+  --el-text: #432720;
+  --el-brown: #65232B;
+  --el-accent: #951528;
+  --el-surface: rgba(236, 170, 178, 0.95);
+  --el-surface-soft: rgba(236, 170, 178, 0.55);
+  --el-card-white: rgba(255, 255, 255, 0.45);
+  --el-card-border: #ECAAB2;
+  --el-star-fill: #E1DD86;
+  --el-star-stroke: #C5C05C;
+  --el-divider: rgba(67, 39, 32, 0.4);
+  --el-arrow: rgba(67, 39, 32, 0.75);
+  --el-black: #000;
+  --el-radius-card: 15px;
+  --el-radius-band: 24px;
+  --el-radius-pill: 50px;
+  --el-container: 1440px;
+  --el-content: 1320px;
+  --el-font-display: 'El Messiri', Georgia, serif;
+  --el-font-accent: 'Great Vibes', cursive;
+  --el-font-body: 'Montserrat', 'Segoe UI', sans-serif;
+}
+
 // ===== ANIMATIONS =====
 @keyframes fadeInUp {
   from {
@@ -244,7 +268,7 @@ h2 {
 }
 
 .main-content {
-  padding-top: 68px;
+  padding-top: 74px;
   min-height: 100vh;
   position: relative;
   background: $cream;

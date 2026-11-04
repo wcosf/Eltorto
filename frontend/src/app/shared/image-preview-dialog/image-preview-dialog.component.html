@@ -1,5 +1,5 @@
 <div class="preview-container">
-  <button mat-icon-button class="close-btn" (click)="dialogRef.close()">
+  <button mat-icon-button class="close-btn" aria-label="Закрыть" (click)="dialogRef.close()">
     <mat-icon>close</mat-icon>
   </button>
   <img [src]="data.imageUrl" [alt]="data.alt || 'Превью'" />

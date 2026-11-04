@@ -1,168 +1,244 @@
 <div class="home-page">
-  <!-- Hero секция -->
-  <section class="hero-section">
-    <div class="hero-background"></div>
-
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-12 hero-content animate-on-scroll">
-          <h1 class="hero-title">
-            Торты, которые<br>
-            <span class="highlight">созданы с любовью</span>
-          </h1>
-          <p class="hero-description">
-            Авторский дизайн, безупречный вкус и внимание к деталям. <br>
-            Воплотим ваши самые смелые идеи в сладком шедевре
-          </p>
-          <div class="hero-buttons">
-            <button class="btn btn-primary btn-lg" routerLink="/order">
-              Заказать торт
-              <i class="bi bi-arrow-right"></i>
-            </button>
-            <button class="btn btn-outline btn-lg" routerLink="/portfolio">
-              Смотреть портфолио
-            </button>
-          </div>
-        </div>
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title">
+        Торты, созданные
+        <span class="hero-title-accent">с любовью</span>
+      </h1>
+      <p class="hero-subtitle">
+        Авторский дизайн, безупречный вкус и внимание к деталям. Воплотим Ваши идеи в сладком шедевре.
+      </p>
+      <div class="hero-actions">
+        <a class="el-btn hero-btn-order" routerLink="/order">Заказать торт</a>
+        <a class="el-btn hero-btn-portfolio" routerLink="/portfolio">Смотреть портфолио</a>
       </div>
-    </div>
-    <div class="hero-wave">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path fill="#ffffff" fill-opacity="1" d="M0,64L48,69.3C96,75,192,85,288,85.3C384,85,480,75,576,74.7C672,75,768,85,864,85.3C960,85,1056,75,1152,69.3C1248,64,1344,64,1392,64L1440,64L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z"></path>
-      </svg>
     </div>
   </section>
 
-  <!-- Рекомендуемые торты -->
-  <section class="featured-section">
-    <div class="container">
-      <div class="section-header animate-on-scroll">
-        <h2 class="section-title">Рекомендуемые торты</h2>
-        <p class="section-description">Наши бестселлеры — торты, которые покоряют с первого взгляда</p>
+  <section class="featured">
+    <div class="el-container">
+      <div class="section-head section-head-center">
+        <h2 class="section-title">Рекомендуемые позиции</h2>
+        <p class="section-script">
+          <span class="section-script-accent">наши бестселлеры</span>
+          <span class="section-script-dash">—</span>
+          <span class="section-script-text">торты, которые покоряют с первого взгляда</span>
+        </p>
       </div>
 
-      <div *ngIf="isLoading" class="loading-container">
-        <div class="cake-loader"></div>
-      </div>
-
-      <div *ngIf="error" class="alert alert-warning text-center">
-        {{ error }}
-      </div>
-
-      <div class="row g-4" *ngIf="!isLoading && !error">
-        <div class="col-md-6 col-lg-4" *ngFor="let cake of featuredCakes; let i = index">
-          <div class="cake-card animate-on-scroll" [style.animation-delay]="i * 0.1 + 's'">
-            <div class="cake-image" (click)="openImagePreview(getCakeImageUrl(cake), cake.name)">
-              <img
-                [src]="getCakeImageUrl(cake)"
-                [alt]="cake.name"
-                loading="lazy"
-                (error)="handleImageError($event)">
-              <div class="cake-overlay">
-                <button class="btn-view" routerLink="/order" [queryParams]="{cake: cake.id}" (click)="$event.stopPropagation()">
-                  Заказать
-                </button>
-              </div>
-            </div>
-            <div class="cake-info">
-              <h3 class="cake-name">{{ cake.name }}</h3>
-            </div>
+      @if (cakesLoading()) {
+        <div class="el-track">
+          @for (item of skeletonItems; track item) {
+            <div class="el-slide el-skeleton el-skeleton-photo"></div>
+          }
+        </div>
+      } @else if (cakesError()) {
+        <div class="el-state el-state-error">{{ cakesError() }}</div>
+      } @else if (cakes().length === 0) {
+        <div class="el-state">Пока нет рекомендованных тортов</div>
+      } @else {
+        <div class="carousel">
+          <div class="el-controls">
+            <button class="el-control" type="button" aria-label="Предыдущие торты" (click)="scrollTrack(cakesTrack, -1)">
+              <svg width="46" height="10" viewBox="0 0 46 10" fill="none" aria-hidden="true">
+                <path d="M44 5H2M6 1L2 5L6 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="el-control" type="button" aria-label="Следующие торты" (click)="scrollTrack(cakesTrack, 1)">
+              <svg width="46" height="10" viewBox="0 0 46 10" fill="none" aria-hidden="true">
+                <path d="M2 5H44M40 1L44 5L40 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
           </div>
+          <button class="el-arrow el-arrow-prev" type="button" aria-label="Предыдущие торты" (click)="scrollTrack(cakesTrack, -1)">
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+              <path d="M7 1L1 7L7 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="el-track" #cakesTrack (scroll)="loopTrack($event)">
+            @for (cake of cakesLoop(); track $index; let i = $index) {
+              <button
+                class="el-slide featured-card"
+                type="button"
+                [attr.aria-hidden]="i >= cakes().length ? 'true' : null"
+                [attr.tabindex]="i >= cakes().length ? -1 : null"
+                (click)="openImagePreview(getCakeImageUrl(cake), cake.name)">
+                <img [src]="getCakeImageUrl(cake)" [alt]="cake.name" loading="lazy" (error)="handleImageError($event)">
+              </button>
+            }
+          </div>
+          <button class="el-arrow el-arrow-next" type="button" aria-label="Следующие торты" (click)="scrollTrack(cakesTrack, 1)">
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+              <path d="M1 1L7 7L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
+      }
 
-        <div *ngIf="featuredCakes.length === 0" class="col-12 text-center">
-          <p class="empty-message">Скоро здесь появятся наши торты!</p>
-        </div>
-      </div>
-
-      <!-- Кнопка для перехода в портфолио -->
-      <div class="text-center mt-5 animate-on-scroll">
-        <button class="btn btn-outline btn-lg" routerLink="/portfolio">
+      <div class="section-cta">
+        <a class="el-btn el-btn-cta" routerLink="/portfolio">
           Все торты
-          <i class="bi bi-arrow-right"></i>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Вкусные комбинации -->
-  <section class="fillings-preview">
-    <div class="container">
-      <div class="section-header animate-on-scroll">
-        <h2 class="section-title">Вкусные комбинации</h2>
-        <p class="section-description">Гармония вкусов — найдите свою идеальную пару</p>
-      </div>
-
-      <div class="row g-4">
-        <div class="col-md-6 col-lg-3" *ngFor="let filling of fillings.slice(0, 4); let i = index">
-          <div class="filling-preview-card animate-on-scroll" [style.animation-delay]="i * 0.1 + 's'" routerLink="/fillings">
-            <div class="filling-image" (click)="openImagePreview(getFillingImageUrl(filling.imageUrl), filling.name); $event.stopPropagation()">
-              <img
-                [src]="getFillingImageUrl(filling.imageUrl)"
-                [alt]="filling.name"
-                loading="lazy"
-                (error)="handleImageError($event)">
-              <div class="filling-icon" *ngIf="filling.hasCrossSection">
-                <i class="bi bi-cake"></i>
-              </div>
-            </div>
-            <div class="filling-info">
-              <h3 class="filling-name">{{ filling.name }}</h3>
-              <p class="filling-description">{{ filling.description }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="view-all-btn animate-on-scroll">
-        <button class="btn btn-outline btn-lg" routerLink="/fillings">
-          Все начинки
-          <i class="bi bi-arrow-right"></i>
-        </button>
-      </div>
-    </div>
-  </section>
-
-<!-- Отзывы -->
-<section class="testimonials-section">
-  <div class="container">
-    <div class="section-header animate-on-scroll">
-      <h2 class="section-title">Что говорят наши клиенты</h2>
-      <p class="section-description">Более 14 лет радуем наших клиентов!</p>
-    </div>
-
-    <div class="testimonials-grid">
-      <div class="testimonial-card animate-on-scroll"
-           *ngFor="let testimonial of testimonials; let i = index"
-           [style.animation-delay]="i * 0.1 + 's'">
-        <div class="testimonial-quote">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <path d="M18 16H12V24H18V16ZM36 16H30V24H36V16Z" fill="#F9C6C9" fill-opacity="0.5"/>
-            <path d="M12 32L18 24H12V32ZM30 32L36 24H30V32Z" fill="#F9C6C9" fill-opacity="0.5"/>
+          <svg class="cta-arrow" width="32" height="8" viewBox="0 0 32 8" fill="none" aria-hidden="true">
+            <path d="M0 4H30M26 1L30 4L26 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-        </div>
-        <div class="testimonial-text" [innerHTML]="testimonial.text | sanitizeHtml"></div>
-        <div class="testimonial-stars" *ngIf="testimonial.rating">
-          <i *ngFor="let star of [1,2,3,4,5]" class="bi bi-star-fill"
-              [class.filled]="star <= (testimonial.rating || 0)"></i>
-        </div>
-        <div class="testimonial-author">
-          <strong>{{ testimonial.author }}</strong>
-          <span>{{ testimonial.date | date:'dd.MM.yyyy' }}</span>
-        </div>
-        <div *ngIf="testimonial.response" class="testimonial-response mt-3">
-          <strong>Ответ кондитера:</strong>
-          <div [innerHTML]="testimonial.response | sanitizeHtml"></div>
-        </div>
+        </a>
       </div>
     </div>
+  </section>
 
-    <div class="text-center mt-5 animate-on-scroll">
-      <button class="btn btn-outline btn-lg" routerLink="/reviews">
-        Все отзывы
-        <i class="bi bi-arrow-right"></i>
-      </button>
+  <section class="fillings">
+    <div class="el-container">
+      <div class="section-head section-head-left">
+        <h2 class="section-title">Каталог начинок</h2>
+        <p class="section-script">
+          <span class="section-script-accent">разнообразные вкусы</span>
+          <span class="section-script-dash">—</span>
+          <span class="section-script-text">найдите сочетание по своим предпочтениям!</span>
+        </p>
+      </div>
+
+      @if (fillingsLoading()) {
+        <div class="el-track">
+          @for (item of skeletonItems; track item) {
+            <div class="el-slide el-skeleton el-skeleton-filling"></div>
+          }
+        </div>
+      } @else if (fillingsError()) {
+        <div class="el-state el-state-error">{{ fillingsError() }}</div>
+      } @else if (fillings().length === 0) {
+        <div class="el-state">Пока нет начинок</div>
+      } @else {
+        <div class="carousel">
+          <div class="el-controls">
+            <button class="el-control" type="button" aria-label="Предыдущие начинки" (click)="scrollTrack(fillingsTrack, -1)">
+              <svg width="46" height="10" viewBox="0 0 46 10" fill="none" aria-hidden="true">
+                <path d="M44 5H2M6 1L2 5L6 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="el-control" type="button" aria-label="Следующие начинки" (click)="scrollTrack(fillingsTrack, 1)">
+              <svg width="46" height="10" viewBox="0 0 46 10" fill="none" aria-hidden="true">
+                <path d="M2 5H44M40 1L44 5L40 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <button class="el-arrow el-arrow-prev" type="button" aria-label="Предыдущие начинки" (click)="scrollTrack(fillingsTrack, -1)">
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+              <path d="M7 1L1 7L7 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="el-track" #fillingsTrack (scroll)="loopTrack($event)">
+            @for (filling of fillingsLoop(); track $index; let i = $index) {
+              <article class="el-slide filling-card" [attr.aria-hidden]="i >= fillings().length ? 'true' : null">
+                <button
+                  class="filling-photo"
+                  type="button"
+                  [attr.aria-label]="filling.name"
+                  [attr.tabindex]="i >= fillings().length ? -1 : null"
+                  (click)="openImagePreview(getFillingImageUrl(filling.imageUrl), filling.name)">
+                  <img [src]="getFillingImageUrl(filling.imageUrl)" [alt]="filling.name" loading="lazy" (error)="handleImageError($event)">
+                </button>
+                <p class="filling-name">{{ filling.name }}</p>
+              </article>
+            }
+          </div>
+          <button class="el-arrow el-arrow-next" type="button" aria-label="Следующие начинки" (click)="scrollTrack(fillingsTrack, 1)">
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+              <path d="M1 1L7 7L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      }
+
+      <div class="section-cta">
+        <a class="el-btn el-btn-cta" routerLink="/fillings">
+          Все начинки
+          <svg class="cta-arrow" width="32" height="8" viewBox="0 0 32 8" fill="none" aria-hidden="true">
+            <path d="M0 4H30M26 1L30 4L26 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="reviews">
+    <div class="el-container">
+      <div class="section-head section-head-center">
+        <h2 class="section-title">Отзывы наших клиентов</h2>
+        <p class="reviews-script">
+          <span class="reviews-script-accent">более 14 лет</span>
+          <span class="reviews-script-text">радуем наших заказчиков</span>
+        </p>
+      </div>
+
+      @if (testimonialsLoading()) {
+        <div class="el-track">
+          @for (item of skeletonItems; track item) {
+            <div class="el-slide el-skeleton el-skeleton-review"></div>
+          }
+        </div>
+      } @else if (testimonialsError()) {
+        <div class="el-state el-state-error">{{ testimonialsError() }}</div>
+      } @else if (testimonials().length === 0) {
+        <div class="el-state">Пока нет отзывов</div>
+      } @else {
+        <div class="carousel">
+          <div class="el-controls">
+            <button class="el-control" type="button" aria-label="Предыдущие отзывы" (click)="scrollTrack(reviewsTrack, -1)">
+              <svg width="46" height="10" viewBox="0 0 46 10" fill="none" aria-hidden="true">
+                <path d="M44 5H2M6 1L2 5L6 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="el-control" type="button" aria-label="Следующие отзывы" (click)="scrollTrack(reviewsTrack, 1)">
+              <svg width="46" height="10" viewBox="0 0 46 10" fill="none" aria-hidden="true">
+                <path d="M2 5H44M40 1L44 5L40 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <button class="el-arrow el-arrow-prev" type="button" aria-label="Предыдущие отзывы" (click)="scrollTrack(reviewsTrack, -1)">
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+              <path d="M7 1L1 7L7 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="el-track" #reviewsTrack (scroll)="loopTrack($event)">
+            @for (review of reviewsLoop(); track $index; let i = $index) {
+              <article class="el-slide review-card" [attr.aria-hidden]="i >= reviewViewModel().length ? 'true' : null">
+                @if (review.heading) {
+                  <h3 class="review-heading">{{ review.heading }}</h3>
+                }
+                <div class="review-body" [innerHTML]="review.body | sanitizeHtml"></div>
+                <div class="review-divider"></div>
+                <div class="review-author">
+                  <div class="review-stars">
+                    @for (star of stars; track star) {
+                      <svg class="review-star" [class.review-star--empty]="star > (review.rating || 5)" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5L14.9 8.7L21.7 9.5L16.7 14.1L18 20.8L12 17.5L6 20.8L7.3 14.1L2.3 9.5L9.1 8.7Z" stroke-width="1"/>
+                      </svg>
+                    }
+                  </div>
+                  <div class="review-person">
+                    <span class="review-name">{{ review.author }}</span>
+                    <span class="review-date">{{ review.date | date:'dd.MM.yyyy' }}</span>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+          <button class="el-arrow el-arrow-next" type="button" aria-label="Следующие отзывы" (click)="scrollTrack(reviewsTrack, 1)">
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+              <path d="M1 1L7 7L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      }
+
+      <div class="section-cta">
+        <a class="el-btn el-btn-cta" routerLink="/reviews">
+          Все отзывы
+          <svg class="cta-arrow" width="32" height="8" viewBox="0 0 32 8" fill="none" aria-hidden="true">
+            <path d="M0 4H30M26 1L30 4L26 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
 </div>
