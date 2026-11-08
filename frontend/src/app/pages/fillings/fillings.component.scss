@@ -1,234 +1,114 @@
-@use '../../../styles.scss' as *;
-
-.fillings-page {
-  overflow-x: hidden;
-  width: 100%;
-}
-
-.fillings-hero {
-  position: relative;
-  min-height: 35vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, $rose-soft 0%, $rose-medium 100%) !important;
-  width: 100%;
-  margin-top: -8px;
-  padding: 3rem 0;
-
-  .fillings-hero-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(circle at 20% 40%, rgba(255, 255, 255, 0.3) 0%, transparent 80%);
-    pointer-events: none;
-    width: 100%;
-    height: 100%;
-  }
-
-  .fillings-hero-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-  }
-
-  .fillings-hero-title {
-    font-family: $font-serif;
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    font-weight: 500;
-    color: $text-dark;
-    margin-bottom: 0.75rem;
-    text-align: center;
-  }
-
-  .fillings-hero-description {
-    font-size: 1rem;
-    color: $text-dark;
-    line-height: 1.6;
-    text-align: center;
-    max-width: 700px;
-    margin: 0 auto;
-  }
-}
-
-.fillings-wave {
-  position: absolute;
-  bottom: -100px;
-  left: 0;
-  right: 0;
-  line-height: 0;
-  width: 100%;
-
-  svg {
-    width: 100%;
-    height: auto;
-    path {
-      fill: $cream;
-    }
-  }
-}
-
 .fillings-grid-section {
-  padding: 4rem 0;
-  background: $cream;
-  width: 100%;
+  padding: 48px 0 0;
+}
+
+.fillings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
 }
 
 .filling-card {
-  background: white;
-  border-radius: 24px;
-  overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba($text-dark, 0.05);
-  cursor: pointer;
-  height: 100%;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  padding: 9px 9px 15px;
+  border: 2px solid var(--el-card-border);
+  border-radius: var(--el-radius-card);
+  background: var(--el-card-white);
+  transition: border-color 0.3s ease, transform 0.3s ease;
 
   &:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba($text-dark, 0.12);
-
-    .filling-card-image img {
-      transform: scale(1.05);
-    }
-  }
-
-  .filling-card-image {
-    position: relative;
-    height: 250px;
-    overflow: hidden;
-    width: 100%;
-    background: $rose-light;
-    cursor: pointer;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.6s ease;
-    }
-
-    .filling-badge {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: linear-gradient(135deg, $rose-medium, $rose-dark);
-      padding: 0.4rem 0.9rem;
-      border-radius: 50px;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-
-      i {
-        color: white;
-        font-size: 0.75rem;
-      }
-
-      span {
-        color: white;
-        font-size: 0.7rem;
-        font-weight: 500;
-      }
-    }
-  }
-
-  .filling-card-content {
-    padding: 1.5rem;
-    text-align: center;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-
-    .filling-card-title {
-      font-family: $font-serif;
-      font-size: 1.25rem;
-      color: $text-dark;
-      margin-bottom: 0.75rem;
-    }
-
-    .filling-card-description {
-      color: $text-light;
-      font-size: 0.875rem;
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
-      flex: 1;
-    }
+    border-color: var(--el-accent);
+    transform: translateY(-4px);
   }
 }
 
-.loading-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 4rem;
+.filling-card-image {
+  position: relative;
+  display: block;
   width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--el-radius-card);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: var(--el-surface-soft);
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
-.cake-loader {
-  width: 50px;
-  height: 50px;
-  border: 3px solid rgba($rose-medium, 0.2);
-  border-top-color: $rose-medium;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.filling-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--el-radius-pill);
+  background: var(--el-accent);
+  font-family: var(--el-font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+
+  svg {
+    display: block;
+  }
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.filling-card-title {
+  margin: 12px 0 0;
+  font-family: var(--el-font-body);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--el-text);
 }
 
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.6s ease-out;
+.filling-card-description {
+  margin: 8px 0 0;
+  font-family: var(--el-font-body);
+  font-size: 18px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--el-text);
+  opacity: 0.75;
+}
 
-  &.visible {
-    opacity: 1;
-    transform: translateY(0);
+.fillings-skeleton {
+  aspect-ratio: 1 / 1.15;
+  min-height: 340px;
+}
+
+@media (max-width: 1200px) {
+  .fillings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
   }
 }
 
 @media (max-width: 768px) {
-  .fillings-hero {
-    min-height: 30vh;
-    padding: 2rem 0;
-
-    .fillings-hero-title {
-      font-size: 1.75rem;
-    }
-
-    .fillings-hero-description {
-      font-size: 0.9rem;
-    }
-  }
-
-  .fillings-wave {
-    bottom: -2px;
-  }
-
   .fillings-grid-section {
-    padding: 2rem 0;
+    padding-top: 32px;
   }
 
-  .filling-card-image {
-    height: 200px !important;
+  .fillings-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
-  .filling-card-content {
-    padding: 1rem !important;
-
-    .filling-card-title {
-      font-size: 1.1rem !important;
-    }
-
-    .filling-card-description {
-      font-size: 0.8rem !important;
-    }
+  .fillings-skeleton {
+    aspect-ratio: 1 / 1.1;
+    min-height: 0;
   }
 }

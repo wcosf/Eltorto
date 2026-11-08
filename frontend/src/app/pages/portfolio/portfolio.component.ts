@@ -15,13 +15,15 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
   categories: Category[] = [];
   allCakes: Cake[] = [];
   cakes: Cake[] = [];
+  skeletons = [1, 2, 3, 4, 5, 6];
   selectedCategory: string = 'all';
-  selectedCategoryName: string = 'Все торты';
   isLoading = false;
   error: string | null = null;
 
+  readonly navbarHeight = 74;
+
   currentPage = 1;
-  pageSize = 12;
+  pageSize = 24;
   totalPages = 0;
   totalItems = 0;
 
@@ -59,15 +61,13 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
   loadCategories(): void {
     this.apiService.getCategories().subscribe({
       next: (categories) => {
-        console.log('Categories loaded:', categories);
         if (categories && Array.isArray(categories) && categories.length > 0) {
           this.categories = categories.sort((a, b) => a.sortOrder - b.sortOrder);
         } else {
           this.categories = [];
         }
       },
-      error: (error) => {
-        console.error('Error loading categories:', error);
+      error: () => {
         this.categories = [];
       }
     });
@@ -77,20 +77,16 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
     this.isLoading = true;
     this.error = null;
 
-    console.log('Loading all cakes for category:', this.selectedCategory);
-
     if (this.selectedCategory === 'all') {
       this.apiService.getCakesPaged(1, 1000).subscribe({
         next: (response: PaginatedResponse<Cake>) => {
-          console.log('All cakes loaded:', response?.items?.length);
           this.allCakes = response?.items || [];
           this.totalItems = this.allCakes.length;
           this.updatePagination();
           this.isLoading = false;
           setTimeout(() => this.checkVisibility(), 100);
         },
-        error: (error) => {
-          console.error('Error loading all cakes:', error);
+        error: () => {
           this.error = 'Не удалось загрузить портфолио';
           this.isLoading = false;
         }
@@ -98,15 +94,13 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
     } else {
       this.apiService.getCakesByCategory(this.selectedCategory, 1, 1000).subscribe({
         next: (cakes: Cake[]) => {
-          console.log('Category cakes loaded:', cakes?.length);
           this.allCakes = cakes || [];
           this.totalItems = this.allCakes.length;
           this.updatePagination();
           this.isLoading = false;
           setTimeout(() => this.checkVisibility(), 100);
         },
-        error: (error) => {
-          console.error('Error loading category cakes:', error);
+        error: () => {
           this.error = 'Не удалось загрузить торты категории';
           this.isLoading = false;
         }
@@ -124,21 +118,16 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
     const startIndex = (this.currentPage - 1) * this.pageSize;
     const endIndex = startIndex + this.pageSize;
     this.cakes = this.allCakes.slice(startIndex, endIndex);
-
-    console.log(`Page ${this.currentPage}: showing ${this.cakes.length} of ${this.totalItems} cakes`);
   }
 
-  filterByCategory(categorySlug: string, categoryName: string): void {
-    console.log('Filtering by category:', categorySlug, categoryName);
+  filterByCategory(categorySlug: string): void {
     this.selectedCategory = categorySlug;
-    this.selectedCategoryName = categoryName;
     this.currentPage = 1;
     this.loadAllCakes();
   }
 
   resetFilter(): void {
     this.selectedCategory = 'all';
-    this.selectedCategoryName = 'Все торты';
     this.currentPage = 1;
     this.loadAllCakes();
   }
@@ -150,10 +139,22 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
 
     setTimeout(() => {
       const galleryElement = document.querySelector('.portfolio-grid-section');
-      if (galleryElement) {
-        galleryElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (!galleryElement) return;
+
+      const filters = document.querySelector('.filters-section');
+      const filtersHeight = filters ? filters.getBoundingClientRect().height : 0;
+      const top = galleryElement.getBoundingClientRect().top + window.scrollY - this.navbarHeight - filtersHeight;
+
+      window.scrollTo({ top, behavior: 'smooth' });
     }, 100);
+  }
+
+  get visibleFrom(): number {
+    return (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  get visibleTo(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalItems);
   }
 
   getPageNumbers(): number[] {
@@ -192,17 +193,5 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
       data: { imageUrl, alt },
       panelClass: 'image-preview-dialog'
     });
-  }
-
-  trackById(index: number, cake: Cake): number {
-    return cake.id;
-  }
-
-  getCategoryDescription(): string {
-    if (this.selectedCategory === 'all') {
-      return `Всего ${this.totalItems} тортов в нашем портфолио`;
-    }
-    const category = this.categories.find(c => c.slug === this.selectedCategory);
-    return category?.description || `Торты в категории "${this.selectedCategoryName}"`;
   }
 }

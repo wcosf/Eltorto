@@ -14,6 +14,7 @@ import { SanitizeHtmlPipe } from '../../pipes/sanitize-html.pipe';
 })
 export class ReviewsComponent implements OnInit, AfterViewInit {
   testimonials: Testimonial[] = [];
+  skeletons = [1, 2, 3, 4];
   isLoading = true;
   error: string | null = null;
   isSubmitting = false;

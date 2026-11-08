@@ -1,58 +1,52 @@
-<div class="fillings-page">
-  <!-- Hero секция -->
-  <section class="fillings-hero">
-    <div class="fillings-hero-bg"></div>
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-8 text-center fillings-hero-content animate-on-scroll">
-          <h1 class="fillings-hero-title">
-            Наши начинки
-          </h1>
-          <p class="fillings-hero-description">
-            Каждая начинка — это маленькое открытие. <br>
-            Мы создаем гармоничные сочетания, чтобы ваш торт стал незабываемым
-        </div>
-      </div>
+<div class="el-page fillings-page">
+  <header class="el-page-head">
+    <div class="el-container">
+      <h1 class="el-page-title">Наши начинки</h1>
+      <p class="el-page-lead">Гармоничные сочетания для незабываемого торта</p>
     </div>
-    <div class="fillings-wave">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
-        <path fill="#FFF5EB" fill-opacity="1" d="M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,208C960,213,1056,203,1152,186.7C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
-      </svg>
-    </div>
-  </section>
+  </header>
 
-  <!-- Начинки сетка -->
   <section class="fillings-grid-section">
-    <div class="container">
-      <div *ngIf="isLoading" class="loading-container">
-        <div class="cake-loader"></div>
-      </div>
-
-      <div *ngIf="error" class="alert alert-warning text-center">
-        {{ error }}
-      </div>
-
-      <div class="row g-4" *ngIf="!isLoading && !error">
-        <div class="col-md-6 col-lg-4" *ngFor="let filling of fillings; let i = index">
-          <div class="filling-card animate-on-scroll" [style.animation-delay]="i * 0.05 + 's'">
-            <div class="filling-card-image" (click)="openImagePreview(getFillingImageUrl(filling.imageUrl), filling.name)">
-              <img
-                [src]="getFillingImageUrl(filling.imageUrl)"
-                [alt]="filling.name"
-                loading="lazy"
-                (error)="handleImageError($event)">
-              <div class="filling-badge" *ngIf="filling.hasCrossSection">
-                <i class="bi bi-star-fill"></i>
-                <span>Хит</span>
-              </div>
-            </div>
-            <div class="filling-card-content">
+    <div class="el-container">
+      @if (isLoading) {
+        <div class="fillings-grid">
+          @for (item of skeletons; track item) {
+            <div class="fillings-skeleton el-skeleton"></div>
+          }
+        </div>
+      } @else if (error) {
+        <div class="el-state el-state-error">{{ error }}</div>
+      } @else if (fillings.length === 0) {
+        <div class="el-state">Пока нет начинок</div>
+      } @else {
+        <div class="fillings-grid">
+          @for (filling of fillings; track filling.id) {
+            <article class="filling-card animate-on-scroll">
+              <button
+                class="filling-card-image"
+                type="button"
+                [attr.aria-label]="filling.name"
+                (click)="openImagePreview(getFillingImageUrl(filling.imageUrl), filling.name)">
+                <img
+                  [src]="getFillingImageUrl(filling.imageUrl)"
+                  [alt]="filling.name"
+                  loading="lazy"
+                  (error)="handleImageError($event)">
+                @if (filling.hasCrossSection) {
+                  <span class="filling-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2.5L14.9 8.7L21.7 9.5L16.7 14.1L18 20.8L12 17.5L6 20.8L7.3 14.1L2.3 9.5L9.1 8.7Z"/>
+                    </svg>
+                    <span>Хит</span>
+                  </span>
+                }
+              </button>
               <h3 class="filling-card-title">{{ filling.name }}</h3>
               <p class="filling-card-description">{{ filling.description }}</p>
-            </div>
-          </div>
+            </article>
+          }
         </div>
-      </div>
+      }
     </div>
   </section>
 </div>

@@ -12,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrls: ['./image-preview-dialog.component.scss']
 })
 export class ImagePreviewDialogComponent {
+  failed = false;
+
   constructor(
     public dialogRef: MatDialogRef<ImagePreviewDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { imageUrl: string; alt?: string }

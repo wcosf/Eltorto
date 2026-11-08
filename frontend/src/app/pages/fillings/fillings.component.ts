@@ -13,6 +13,7 @@ import { ImagePreviewDialogComponent } from '../../shared/image-preview-dialog/i
 })
 export class FillingsComponent implements OnInit, AfterViewInit {
   fillings: Filling[] = [];
+  skeletons = [1, 2, 3, 4, 5, 6];
   isLoading = true;
   error: string | null = null;
 
@@ -54,8 +55,7 @@ export class FillingsComponent implements OnInit, AfterViewInit {
         this.isLoading = false;
         setTimeout(() => this.checkVisibility(), 100);
       },
-      error: (err: any) => {
-        console.error('Error loading fillings:', err);
+      error: () => {
         this.error = 'Не удалось загрузить начинки';
         this.isLoading = false;
       }

@@ -327,8 +327,7 @@ export class OrderComponent implements OnInit, OnDestroy {
         this.onCakeChange(this.cakeIdFromUrl);
       }
       this.isLoading = false;
-    }).catch(error => {
-      console.error('Error loading data:', error);
+    }).catch(() => {
       this.errorMessage = 'Не удалось загрузить данные';
       this.isLoading = false;
     });
@@ -606,10 +605,9 @@ export class OrderComponent implements OnInit, OnDestroy {
           this.clearFormState();
           this.resetForm();
         },
-        error: (error) => {
+        error: () => {
           this.errorMessage = 'Произошла ошибка при отправке заказа. Пожалуйста, попробуйте позже.';
           this.isLoading = false;
-          console.error('Order error:', error);
         }
       });
     } catch {
