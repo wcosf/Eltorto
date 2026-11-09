@@ -112,7 +112,7 @@
                   @if (selectedCakePreviewUrl) {
                     <img
                       [src]="selectedCakePreviewUrl"
-                      [alt]="selectedCake?.name ?? ''"
+                      [alt]="(selectedCake?.name ?? 'Торт') + ' — торт на заказ в Новосибирске'"
                       class="preview-thumb"
                       (error)="onPreviewError($event)">
                   }
@@ -200,7 +200,7 @@
                   @if (selectedFillingPreviewUrl) {
                     <img
                       [src]="selectedFillingPreviewUrl"
-                      [alt]="selectedFilling?.name ?? ''"
+                      [alt]="(selectedFilling?.name ?? 'Начинка') + ' — начинка для торта, Eltorto'"
                       class="preview-thumb"
                       (error)="onPreviewError($event)">
                   }

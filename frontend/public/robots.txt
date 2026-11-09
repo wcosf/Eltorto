@@ -1,14 +1,12 @@
-# robots.txt for Eltorto - Кондитерская студия
-
 User-agent: *
 Allow: /
 
-# Запрещаем индексацию админ-панели
 Disallow: /admin/
 Disallow: /api/
 Disallow: /login
+Disallow: /swagger
 
-# Запрещаем индексацию дублирующихся страниц
-Disallow: /?*
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid
 
+Host: https://eltorto.ru
 Sitemap: https://eltorto.ru/sitemap.xml

@@ -31,6 +31,7 @@
 
   <section class="portfolio-grid-section">
     <div class="el-container">
+      <h2 class="visually-hidden">Торты на заказ в Новосибирске</h2>
       @if (isLoading) {
         <div class="portfolio-grid">
           @for (item of skeletons; track item) {
@@ -52,7 +53,7 @@
                 (click)="openImagePreview(getCakeImageUrl(cake), cake.name)">
                 <img
                   [src]="getCakeImageUrl(cake)"
-                  [alt]="cake.name"
+                  [alt]="cake.name + ' — торт на заказ в Новосибирске'"
                   loading="lazy"
                   (error)="handleImageError($event)">
               </button>

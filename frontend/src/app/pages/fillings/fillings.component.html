@@ -8,6 +8,7 @@
 
   <section class="fillings-grid-section">
     <div class="el-container">
+      <h2 class="visually-hidden">Начинки для тортов на заказ в Новосибирске</h2>
       @if (isLoading) {
         <div class="fillings-grid">
           @for (item of skeletons; track item) {
@@ -29,7 +30,7 @@
                 (click)="openImagePreview(getFillingImageUrl(filling.imageUrl), filling.name)">
                 <img
                   [src]="getFillingImageUrl(filling.imageUrl)"
-                  [alt]="filling.name"
+                  [alt]="filling.name + ' — начинка для торта, Eltorto'"
                   loading="lazy"
                   (error)="handleImageError($event)">
                 @if (filling.hasCrossSection) {

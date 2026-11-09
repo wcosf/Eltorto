@@ -6,6 +6,9 @@ import { FooterComponent } from './components/footer/footer.component';
 import { ScrollToTopComponent } from './shared/scroll-to-top/scroll-to-top.component';
 import { filter } from 'rxjs/operators';
 import { AuthService } from './core/auth.service';
+import { SeoService } from './core/seo/seo.service';
+import { StructuredDataService } from './core/seo/structured-data.service';
+import { resolveSeo } from './core/seo/seo.config';
 
 @Component({
   selector: 'app-root',
@@ -20,7 +23,9 @@ export class AppComponent implements OnInit {
 
   constructor(
     public router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private seoService: SeoService,
+    private structuredDataService: StructuredDataService
   ) { }
 
   get showFooter(): boolean {
@@ -30,10 +35,13 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.authService.initializeAuthState();
+    this.applySeo(this.router.url);
+    this.structuredDataService.init();
 
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
+    ).subscribe((event: NavigationEnd) => {
+      this.applySeo(event.urlAfterRedirects);
       this.scrollToTop();
     });
 
@@ -42,6 +50,10 @@ export class AppComponent implements OnInit {
     window.addEventListener('load', () => {
       this.scrollToTop();
     });
+  }
+
+  private applySeo(url: string): void {
+    this.seoService.apply(resolveSeo(url));
   }
 
   private scrollToTop() {

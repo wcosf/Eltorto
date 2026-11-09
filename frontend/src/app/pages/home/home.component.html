@@ -63,7 +63,7 @@
                 [attr.aria-hidden]="i >= cakes().length ? 'true' : null"
                 [attr.tabindex]="i >= cakes().length ? -1 : null"
                 (click)="openImagePreview(getCakeImageUrl(cake), cake.name)">
-                <img [src]="getCakeImageUrl(cake)" [alt]="cake.name" loading="lazy" (error)="handleImageError($event)">
+                <img [src]="getCakeImageUrl(cake)" [alt]="cake.name + ' — торт на заказ в Новосибирске'" loading="lazy" (error)="handleImageError($event)">
               </button>
             }
           </div>
@@ -135,7 +135,7 @@
                   [attr.aria-label]="filling.name"
                   [attr.tabindex]="i >= fillings().length ? -1 : null"
                   (click)="openImagePreview(getFillingImageUrl(filling.imageUrl), filling.name)">
-                  <img [src]="getFillingImageUrl(filling.imageUrl)" [alt]="filling.name" loading="lazy" (error)="handleImageError($event)">
+                  <img [src]="getFillingImageUrl(filling.imageUrl)" [alt]="filling.name + ' — начинка для торта, Eltorto'" loading="lazy" (error)="handleImageError($event)">
                 </button>
                 <p class="filling-name">{{ filling.name }}</p>
               </article>

@@ -5,6 +5,7 @@ import { OrderComponent } from './pages/order/order.component';
 import { ReviewsComponent } from './pages/reviews/reviews.component';
 import { FillingsComponent } from './pages/fillings/fillings.component';
 import { LoginComponent } from './pages/login/login.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 
 import { AdminAuthGuard } from './admin/guards/admin-auth.guard';
 
@@ -23,5 +24,5 @@ export const routes: Routes = [
       import('./admin/admin.module').then(m => m.AdminModule)
   },
 
-  { path: '**', redirectTo: '' }
+  { path: '**', component: NotFoundComponent }
 ];
