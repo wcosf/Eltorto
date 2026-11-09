@@ -48,7 +48,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddSingleton<IOrderNotifier, MailKitOrderNotifier>();
+builder.Services.AddScoped<IOrderNotifier, MailKitOrderNotifier>();
 builder.Services.AddSingleton<IReviewNotifier, MailKitReviewNotifier>();
 
 // FluentValidation

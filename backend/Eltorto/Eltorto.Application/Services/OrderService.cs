@@ -122,7 +122,7 @@ public class OrderService : IOrderService
                 return;
             }
 
-            var imageUrls = BuildOrderImageUrls(
+            var images = BuildOrderImages(
                 order,
                 serviceProvider.GetRequiredService<ISiteUrlProvider>(),
                 serviceProvider.GetRequiredService<IFileStorageService>());
@@ -131,7 +131,7 @@ public class OrderService : IOrderService
             try
             {
                 var notifier = serviceProvider.GetRequiredService<IOrderNotifier>();
-                await notifier.SendOrderCreatedAsync(order, toEmail, imageUrls, cts.Token);
+                await notifier.SendOrderCreatedAsync(order, toEmail, images, cts.Token);
             }
             catch (OperationCanceledException)
             {
@@ -144,28 +144,35 @@ public class OrderService : IOrderService
         }
     }
 
-    private static IReadOnlyList<string> BuildOrderImageUrls(OrderDto order, ISiteUrlProvider siteUrlProvider, IFileStorageService fileStorageService)
+    private static IReadOnlyList<OrderImageDto> BuildOrderImages(OrderDto order, ISiteUrlProvider siteUrlProvider, IFileStorageService fileStorageService)
     {
         var baseUrl = siteUrlProvider.GetBaseUrl();
-        var urls = new List<string>(2);
+        var images = new List<OrderImageDto>(2);
 
-        var cakePath = IsHttpUrl(order.CakeImageUrl)
-            ? order.CakeImageUrl
-            : fileStorageService.GetFileUrl(order.CakeImageUrl, "cakes");
-        if (ToAbsoluteUrl(baseUrl, cakePath) is { } cakeUrl)
+        AddImage(order.CakeImageUrl, "cakes");
+        AddImage(order.FillingImageUrl, "fillings");
+
+        return images;
+
+        void AddImage(string? image, string category)
         {
-            urls.Add(cakeUrl);
-        }
+            if (string.IsNullOrWhiteSpace(image))
+            {
+                return;
+            }
 
-        var fillingPath = IsHttpUrl(order.FillingImageUrl)
-            ? order.FillingImageUrl
-            : fileStorageService.GetFileUrl(order.FillingImageUrl, "fillings");
-        if (ToAbsoluteUrl(baseUrl, fillingPath) is { } fillingUrl)
-        {
-            urls.Add(fillingUrl);
-        }
+            if (IsHttpUrl(image))
+            {
+                images.Add(new OrderImageDto(string.Empty, string.Empty, image, true));
+                return;
+            }
 
-        return urls;
+            var url = ToAbsoluteUrl(baseUrl, fileStorageService.GetFileUrl(image, category));
+            if (url is not null)
+            {
+                images.Add(new OrderImageDto(image, category, url, false));
+            }
+        }
     }
 
     private static bool IsHttpUrl(string? url)

@@ -5,27 +5,34 @@ using Eltorto.Application.DTOs;
 
 namespace Eltorto.Infrastructure.Services;
 
+public sealed record OrderEmailImage(string Url, string? ContentId);
+
 public static class OrderEmailHtmlBuilder
 {
-    public static string BuildOrderCreatedHtml(OrderDto order, IReadOnlyList<string> imageUrls)
+    public static string BuildOrderCreatedHtml(OrderDto order, IReadOnlyList<OrderEmailImage> images)
     {
         string Encode(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
 
         var builder = new StringBuilder();
         builder.Append("<!DOCTYPE html><html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>");
-        builder.Append("@media only screen and (max-width:600px){.order-table{width:100%!important}.order-table td,.order-table tr{display:block;width:100%!important;box-sizing:border-box}.order-photos img{width:100%!important;height:auto!important;max-width:100%!important;display:block;margin:0 0 8px!important}.order-table td.order-label{padding-bottom:0!important}.order-table td.order-value{padding-top:2px!important}.order-wrapper{padding:12px!important}}");
+        builder.Append("@media only screen and (max-width:600px){.order-table{width:100%!important}.order-table td,.order-table tr{display:block;width:100%!important;box-sizing:border-box}.order-photos{display:block!important}.order-photos .order-photo{width:100%!important;max-width:100%!important;margin:0 0 12px!important}.order-photos img{width:100%!important;height:auto!important;max-width:100%!important;display:block;margin:0 0 8px!important}.order-table td.order-label{padding-bottom:0!important}.order-table td.order-value{padding-top:2px!important}.order-wrapper{padding:12px!important}}");
         builder.Append("</style></head>");
         builder.Append("<body style=\"margin:0;padding:0;background-color:#f5f3ee;font-family:Arial,Helvetica,sans-serif;\">");
         builder.Append("<div class=\"order-wrapper\" style=\"width:100%;max-width:600px;margin:0 auto;padding:16px;box-sizing:border-box;\">");
         builder.Append("<h2 style=\"color:#4b2e1e;margin:0 0 16px;\">Новый заказ №").Append(order.Id).Append("</h2>");
 
-        if (imageUrls.Count > 0)
+        if (images.Count > 0)
         {
             builder.Append("<div class=\"order-photos\" style=\"margin-bottom:16px;\">");
-            foreach (var url in imageUrls)
+            foreach (var image in images)
             {
-                builder.Append("<img src=\"").Append(Encode(url))
-                    .Append("\" alt=\"Фото заказа\" style=\"max-width:100%;height:auto;width:220px;border-radius:8px;margin:0 8px 8px 0;\">");
+                var src = image.ContentId is null ? Encode(image.Url) : $"cid:{image.ContentId}";
+                builder.Append("<div class=\"order-photo\" style=\"display:inline-block;width:220px;max-width:100%;vertical-align:top;margin:0 8px 12px 0;\">");
+                builder.Append("<img src=\"").Append(src)
+                    .Append("\" alt=\"Фото заказа\" style=\"display:block;width:100%;height:auto;border-radius:8px;margin-bottom:6px;\">");
+                builder.Append("<a href=\"").Append(Encode(image.Url))
+                    .Append("\" style=\"font-size:13px;color:#951528;\">Открыть фото</a>");
+                builder.Append("</div>");
             }
             builder.Append("</div>");
         }

@@ -5,6 +5,7 @@ using Eltorto.Infrastructure.Data;
 using Eltorto.Infrastructure.Models;
 using Eltorto.Infrastructure.Repositories;
 using Eltorto.Infrastructure.Services;
+using Eltorto.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,8 +39,10 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.Configure<RecaptchaSettings>(configuration.GetSection("Recaptcha"));
+        services.Configure<UploadSettings>(configuration.GetSection("UploadSettings"));
         services.AddHttpClient();
         services.AddScoped<IRecaptchaService, RecaptchaService>();
+        services.AddScoped<IFileStorageService, FileStorageService>();
 
         return services;
     }

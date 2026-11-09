@@ -147,6 +147,8 @@ public class FillingsController : BaseApiController
     {
         try
         {
+            var fileName = await _fileStorage.SaveFileAsync(file, "fillings");
+
             if (id.HasValue)
             {
                 var existing = await _fillingService.GetByIdAsync(id.Value, CancellationToken.None);
@@ -156,7 +158,6 @@ public class FillingsController : BaseApiController
                 }
             }
 
-            var fileName = await _fileStorage.SaveFileAsync(file, "fillings");
             return Ok(new UploadResultDto { ImageUrl = fileName });
         }
         catch (ArgumentException ex)
