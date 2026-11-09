@@ -349,5 +349,17 @@
       </aside>
 
     </div>
+
+    <section class="order-faq">
+      <h2 class="el-heading el-heading--md">Частые вопросы о заказе и доставке</h2>
+      <div class="order-faq-list">
+        @for (item of faqItems; track item.question) {
+          <details>
+            <summary>{{ item.question }}</summary>
+            <p>{{ item.answer }}</p>
+          </details>
+        }
+      </div>
+    </section>
   </div>
 </div>

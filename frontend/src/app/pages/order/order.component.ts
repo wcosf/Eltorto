@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService, Cake, ContactSettings, Filling, OrderRequest } from '../../services/api.service';
 import { RecaptchaService } from '../../services/recaptcha.service';
+import { StructuredDataService } from '../../core/seo/structured-data.service';
 
 const ORDER_FORM_STATE_KEY = 'orderFormState';
 const ORDER_FORM_TTL_MS = 20 * 60 * 1000;
@@ -294,9 +295,29 @@ export class OrderComponent implements OnInit, OnDestroy {
       && !this.showCommentError;
   }
 
-  constructor(private apiService: ApiService, private route: ActivatedRoute, private recaptchaService: RecaptchaService) { }
+  constructor(private apiService: ApiService, private route: ActivatedRoute, private recaptchaService: RecaptchaService, private structuredData: StructuredDataService) { }
+
+  faqItems = [
+    {
+      question: 'За сколько дней лучше заказывать торт?',
+      answer: 'Обычно достаточно 2–3 дней. Сложные дизайны, большой вес и сезонные даты лучше обсуждать заранее.'
+    },
+    {
+      question: 'Сколько торта нужно на гостей?',
+      answer: 'Вес зависит от числа гостей и формата праздника. Поможем рассчитать его при подтверждении заказа.'
+    },
+    {
+      question: 'Можно ли изменить дизайн торта?',
+      answer: 'Да, обсудим правки до подтверждения заказа. Если изменения затрагивают декор, скорректируем сроки.'
+    },
+    {
+      question: 'Есть ли доставка?',
+      answer: 'Да, доставляем торты по Новосибирску. Адрес и удобный интервал согласуем заранее.'
+    }
+  ];
 
   ngOnInit(): void {
+    this.structuredData.setFaq(this.faqItems);
     const cakeParam = this.route.snapshot.queryParamMap.get('cake');
     if (cakeParam) {
       const id = Number(cakeParam);
@@ -429,6 +450,7 @@ export class OrderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     document.removeEventListener('click', this.dateDocClickListener);
     document.removeEventListener('keydown', this.dateEscKeyListener);
+    this.structuredData.clearFaq();
     if (this.closeTimer != null) {
       window.clearTimeout(this.closeTimer);
     }

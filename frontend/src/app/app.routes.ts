@@ -12,6 +12,7 @@ import { AdminAuthGuard } from './admin/guards/admin-auth.guard';
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'portfolio', component: PortfolioComponent },
+  { path: 'portfolio/:category', component: PortfolioComponent },
   { path: 'order', component: OrderComponent },
   { path: 'reviews', component: ReviewsComponent },
   { path: 'fillings', component: FillingsComponent },

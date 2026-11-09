@@ -26,6 +26,67 @@ export class StructuredDataService {
     });
   }
 
+  setBreadcrumbs(items: { name: string; url: string }[]): void {
+    this.setJsonLd('ld-breadcrumbs', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        item: item.url
+      }))
+    });
+  }
+
+  clearBreadcrumbs(): void {
+    this.removeJsonLd('ld-breadcrumbs');
+  }
+
+  setFaq(items: { question: string; answer: string }[]): void {
+    this.setJsonLd('ld-faq', {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: items.map(item => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer
+        }
+      }))
+    });
+  }
+
+  clearFaq(): void {
+    this.removeJsonLd('ld-faq');
+  }
+
+  private setJsonLd(id: string, data: Record<string, unknown>): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    let script = this.document.getElementById(id) as HTMLScriptElement | null;
+
+    if (!script) {
+      script = this.document.createElement('script');
+      script.id = id;
+      script.type = 'application/ld+json';
+      this.document.head.appendChild(script);
+    }
+
+    script.textContent = JSON.stringify(data);
+  }
+
+  private removeJsonLd(id: string): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    this.document.getElementById(id)?.remove();
+  }
+
   private injectBakery(contacts: ContactSettings): void {
     const scriptId = 'ld-bakery';
     const data = this.buildBakery(contacts);

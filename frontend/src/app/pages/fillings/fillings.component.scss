@@ -1,3 +1,27 @@
+.fillings-intro {
+  padding: 4px 0 0;
+
+  p {
+    max-width: 820px;
+    margin: 0 auto;
+    font-family: var(--el-font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--el-text);
+  }
+
+  a {
+    color: var(--el-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--el-brown);
+    }
+  }
+}
+
 .fillings-grid-section {
   padding: 48px 0 0;
 }
@@ -100,6 +124,10 @@
 @media (max-width: 768px) {
   .fillings-grid-section {
     padding-top: 32px;
+  }
+
+  .fillings-intro p {
+    font-size: 16px;
   }
 
   .fillings-grid {

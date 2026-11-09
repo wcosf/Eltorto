@@ -1,3 +1,5 @@
+import { PORTFOLIO_CATEGORIES } from '../../content/portfolio-categories';
+
 export interface SeoPageConfig {
   title: string;
   description: string;
@@ -58,6 +60,25 @@ export function resolveSeo(url: string): SeoPageConfig {
 
   if (path === '/') {
     return SEO_PAGES['home'];
+  }
+
+  if (path.startsWith('/portfolio/')) {
+    const slug = path.split('/')[2];
+    const category = PORTFOLIO_CATEGORIES[slug];
+
+    if (category) {
+      return {
+        title: category.metaTitle,
+        description: category.metaDescription,
+        canonicalPath: `/portfolio/${slug}`
+      };
+    }
+
+    return {
+      title: 'Торты на заказ в Новосибирске — Eltorto',
+      description: 'Авторские торты на заказ в Новосибирске: дизайн, натуральные начинки и доставка. Каталог кондитерской Eltorto.',
+      canonicalPath: `/portfolio/${slug}`
+    };
   }
 
   const segment = path.split('/')[1];

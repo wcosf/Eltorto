@@ -424,6 +424,42 @@
   }
 }
 
+.order-faq {
+  margin-top: 40px;
+  padding: 28px 32px;
+  border: 2px solid var(--el-card-border);
+  border-radius: var(--el-radius-card);
+  background: var(--el-card-white);
+
+  h2 {
+    margin-bottom: 8px;
+  }
+}
+
+.order-faq-list {
+  details {
+    padding: 14px 0;
+    border-top: 1px solid var(--el-divider);
+  }
+
+  summary {
+    font-family: var(--el-font-body);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--el-text);
+    cursor: pointer;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-family: var(--el-font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--el-text);
+  }
+}
+
 @media (max-width: 992px) {
   .order-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -433,6 +469,10 @@
 @media (max-width: 576px) {
   .form-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-faq {
+    padding: 20px;
   }
 
   .form-header {

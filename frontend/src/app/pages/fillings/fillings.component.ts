@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { ApiService, Filling } from '../../services/api.service';
 import { ImagePreviewDialogComponent } from '../../shared/image-preview-dialog/image-preview-dialog.component';
@@ -7,7 +8,7 @@ import { ImagePreviewDialogComponent } from '../../shared/image-preview-dialog/i
 @Component({
   selector: 'app-fillings',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './fillings.component.html',
   styleUrls: ['./fillings.component.scss']
 })

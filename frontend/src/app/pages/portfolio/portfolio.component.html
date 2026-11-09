@@ -1,29 +1,50 @@
 <div class="el-page portfolio-page">
   <header class="el-page-head">
     <div class="el-container">
-      <h1 class="el-page-title">Наше портфолио</h1>
-      <p class="el-page-lead">Вдохновляйтесь нашими работами и воплощайте свои идеи</p>
+      @if (categoryContent) {
+        <nav class="portfolio-breadcrumbs" aria-label="Хлебные крошки">
+          <a routerLink="/">Главная</a>
+          <span>/</span>
+          <a routerLink="/portfolio">Портфолио</a>
+          <span>/</span>
+          <span aria-current="page">{{ categoryContent.name }}</span>
+        </nav>
+      }
+      <h1 class="el-page-title">{{ pageTitle }}</h1>
+      <p class="el-page-lead">{{ pageLead }}</p>
     </div>
   </header>
+
+  @if (selectedCategory !== 'all') {
+    <div class="portfolio-intro">
+      <div class="el-container">
+        @if (designText) {
+          <p>{{ designText }}</p>
+        }
+        <p class="portfolio-intro-links">
+          Подобрать начинку можно в <a routerLink="/fillings">каталоге начинок</a>,
+          а оставить заявку — на <a routerLink="/order">странице заказа</a>.
+        </p>
+      </div>
+    </div>
+  }
 
   <div class="filters-section">
     <div class="el-container">
       <div class="filters-scroll">
-        <button
+        <a
           class="filter-btn"
-          type="button"
-          [class.active]="selectedCategory === 'all'"
-          (click)="resetFilter()">
+          routerLink="/portfolio"
+          [class.active]="selectedCategory === 'all'">
           Все торты
-        </button>
+        </a>
         @for (category of categories; track category.id) {
-          <button
+          <a
             class="filter-btn"
-            type="button"
-            [class.active]="selectedCategory === category.slug"
-            (click)="filterByCategory(category.slug)">
+            [routerLink]="['/portfolio', category.slug]"
+            [class.active]="selectedCategory === category.slug">
             {{ category.name }}
-          </button>
+          </a>
         }
       </div>
     </div>
@@ -31,7 +52,7 @@
 
   <section class="portfolio-grid-section">
     <div class="el-container">
-      <h2 class="visually-hidden">Торты на заказ в Новосибирске</h2>
+      <h2 class="visually-hidden">{{ categoryContent ? 'Каталог: ' + categoryContent.name : 'Торты на заказ в Новосибирске' }}</h2>
       @if (isLoading) {
         <div class="portfolio-grid">
           @for (item of skeletons; track item) {
