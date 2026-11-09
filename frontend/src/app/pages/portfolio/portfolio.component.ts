@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { ApiService, Cake, Category, PaginatedResponse } from '../../services/api.service';
 import { ImagePreviewDialogComponent } from '../../shared/image-preview-dialog/image-preview-dialog.component';
@@ -29,7 +30,7 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
 
   placeholderImage = '/images/placeholder-cake.jpg';
 
-  constructor(public apiService: ApiService, private dialog: MatDialog) { }
+  constructor(public apiService: ApiService, private dialog: MatDialog, private router: Router) { }
 
   ngOnInit(): void {
     this.loadCategories();
@@ -192,6 +193,12 @@ export class PortfolioComponent implements OnInit, AfterViewInit {
     this.dialog.open(ImagePreviewDialogComponent, {
       data: { imageUrl, alt },
       panelClass: 'image-preview-dialog'
+    });
+  }
+
+  orderCake(cake: Cake): void {
+    this.router.navigate(['/order'], { queryParams: { cake: cake.id } }).then(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 }

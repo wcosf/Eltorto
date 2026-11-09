@@ -70,10 +70,6 @@
             </div>
             <p class="form-subtitle">Ваше мнение очень важно для нас и помогает становиться лучше!</p>
 
-            @if (submitted) {
-              <div class="el-message el-message--success">Спасибо! Ваш отзыв отправлен на модерацию</div>
-            }
-
             @if (errorMessage) {
               <div class="el-message el-message--error">{{ errorMessage }}</div>
             }
@@ -125,6 +121,10 @@
                 <i class="bi bi-send-fill" aria-hidden="true"></i>
                 {{ isSubmitting ? 'Отправка...' : 'Отправить отзыв' }}
               </button>
+
+              @if (submitted) {
+                <div class="el-message el-message--success">Спасибо! Ваш отзыв успешно отправлен на модерацию</div>
+              }
             </form>
 
             <p class="el-form-note">Нажимая на кнопку «Отправить отзыв», вы даёте согласие на обработку персональных данных</p>

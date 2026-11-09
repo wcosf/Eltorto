@@ -689,9 +689,9 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 }
 
 .el-message--success {
-  border: 1px solid var(--el-card-border);
-  background: var(--el-card-white);
-  color: var(--el-text);
+  border: 1px solid color-mix(in srgb, #2e7d32 25%, transparent);
+  background: color-mix(in srgb, #2e7d32 8%, transparent);
+  color: #2e7d32;
 }
 
 .el-message--error {

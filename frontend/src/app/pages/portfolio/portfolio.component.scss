@@ -89,14 +89,51 @@
   }
 }
 
+.portfolio-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 3px;
+}
+
 .portfolio-card-title {
-  margin: 12px 0 0;
+  min-width: 0;
+  margin: 0;
   font-family: var(--el-font-body);
   font-size: 20px;
   font-weight: 500;
   line-height: 1.25;
-  text-align: center;
+  text-align: left;
   color: var(--el-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portfolio-order-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  border: 2px solid var(--el-accent);
+  border-radius: var(--el-radius-pill);
+  background: var(--el-accent);
+  font-family: var(--el-font-body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+
+  &:hover {
+    background: var(--el-brown);
+    border-color: var(--el-brown);
+  }
 }
 
 .portfolio-skeleton {
@@ -220,5 +257,15 @@
     height: 38px;
     padding: 0 10px;
     font-size: 18px;
+  }
+
+  .portfolio-card-title {
+    font-size: 18px;
+  }
+
+  .portfolio-order-btn {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 16px;
   }
 }

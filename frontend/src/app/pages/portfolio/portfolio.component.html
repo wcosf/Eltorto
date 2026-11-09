@@ -56,7 +56,14 @@
                   loading="lazy"
                   (error)="handleImageError($event)">
               </button>
-              <h3 class="portfolio-card-title">{{ cake.name }}</h3>
+              <div class="portfolio-card-footer">
+                <h3 class="portfolio-card-title">{{ cake.name }}</h3>
+                <button
+                  class="portfolio-order-btn"
+                  type="button"
+                  [attr.aria-label]="'Заказать торт: ' + cake.name"
+                  (click)="orderCake(cake)">Заказать</button>
+              </div>
             </article>
           }
         </div>

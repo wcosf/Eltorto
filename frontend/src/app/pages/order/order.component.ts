@@ -50,6 +50,8 @@ export class OrderComponent implements OnInit, OnDestroy {
   cakeActiveIndex = -1;
   fillingActiveIndex = -1;
   private closeTimer: number | null = null;
+  private successTimer: number | null = null;
+  private resetTimer: number | null = null;
   orderData: OrderRequest = {
     customerName: '',
     customerPhone: '',
@@ -319,12 +321,16 @@ export class OrderComponent implements OnInit, OnDestroy {
       this.fillings = fillings || [];
       if (this.hasSavedState) {
         this.applySavedSelections();
-      } else if (this.cakeIdFromUrl != null && this.cakes.some(c => c.id === this.cakeIdFromUrl)) {
-        const cake = this.cakes.find(c => c.id === this.cakeIdFromUrl)!;
-        this.selectedCakeId = this.cakeIdFromUrl;
-        this.selectedCake = cake;
-        this.cakeSearch = cake.name;
-        this.onCakeChange(this.cakeIdFromUrl);
+      }
+      if (this.cakeIdFromUrl != null) {
+        const cake = this.cakes.find(c => c.id === this.cakeIdFromUrl);
+        if (cake) {
+          this.selectedCakeId = cake.id;
+          this.selectedCake = cake;
+          this.cakeSearch = cake.name;
+          this.onCakeChange(cake.id);
+          this.saveFormState();
+        }
       }
       this.isLoading = false;
     }).catch(() => {
@@ -425,6 +431,12 @@ export class OrderComponent implements OnInit, OnDestroy {
     document.removeEventListener('keydown', this.dateEscKeyListener);
     if (this.closeTimer != null) {
       window.clearTimeout(this.closeTimer);
+    }
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+    }
+    if (this.resetTimer != null) {
+      window.clearTimeout(this.resetTimer);
     }
   }
 
@@ -586,6 +598,11 @@ export class OrderComponent implements OnInit, OnDestroy {
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.successMessage = '';
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+      this.successTimer = null;
+    }
 
     try {
       const recaptchaToken = await this.recaptchaService.getToken('order');
@@ -617,10 +634,16 @@ export class OrderComponent implements OnInit, OnDestroy {
   }
 
   resetForm(): void {
-    setTimeout(() => {
+    if (this.resetTimer != null) {
+      window.clearTimeout(this.resetTimer);
+    }
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+    }
+
+    this.resetTimer = window.setTimeout(() => {
       this.clearFormState();
       this.submitted = false;
-      this.successMessage = '';
       this.orderData = {
         customerName: '',
         customerPhone: '',
@@ -647,6 +670,12 @@ export class OrderComponent implements OnInit, OnDestroy {
       this.datePickerOpen = false;
       this.attempted = false;
       this.touched = {};
+      this.resetTimer = null;
     }, 5000);
+
+    this.successTimer = window.setTimeout(() => {
+      this.successMessage = '';
+      this.successTimer = null;
+    }, 60000);
   }
 }
