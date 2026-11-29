@@ -69,7 +69,10 @@ jobs:
             
             git fetch origin main
             git reset --hard origin/main
-            
+
+            echo "Ensuring init.sql is empty (test dump must not be applied)..."
+            : > infra/postgres/init.sql
+
             cd infra
 
             echo "Ensuring Uptime Kuma data directory exists and has correct permissions..."
