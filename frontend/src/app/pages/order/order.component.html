@@ -1,58 +1,37 @@
-<div class="order-page">
-  <section class="order-hero">
-    <div class="order-hero-bg"></div>
-
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-8 text-center animate-on-scroll">
-          <h1>Заказать торт</h1>
-          <p>
-            Ваш праздник заслуживает идеального торта. <br>
-            Расскажите о своих пожеланиях, и мы создадим десерт, который станет главным украшением стола
-          </p>
-        </div>
-      </div>
+<div class="el-page order-page">
+  <header class="el-page-head">
+    <div class="el-container">
+      <h1 class="el-page-title">Заказать торт</h1>
+      <p class="el-page-lead">Расскажите о пожеланиях — мы создадим десерт для вашего стола</p>
     </div>
+  </header>
 
-    <div class="order-wave">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
-        <path
-          d="M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,208C960,213,1056,203,1152,186.7C1248,171,1344,149,1392,138.7L1440,128L1440,320L0,320Z">
-        </path>
-      </svg>
-    </div>
-  </section>
-
-  <div class="container">
+  <div class="el-container">
     <div class="order-layout">
 
-      <div class="order-form-card animate-on-scroll">
+      <div class="order-form-card el-panel animate-on-scroll">
         <div class="form-header">
-          <div class="form-header-icon">
+          <div class="form-header-icon" aria-hidden="true">
             <i class="bi bi-cake2"></i>
           </div>
           <div>
-            <h1 class="form-title">Форма заказа</h1>
+            <h2 class="el-heading el-heading--md">Форма заказа</h2>
             <p class="form-subtitle">Заполните форму, и мы свяжемся с вами для подтверждения деталей</p>
           </div>
         </div>
 
-        <div *ngIf="successMessage" class="form-message form-success">
-          <i class="bi bi-check-circle"></i>
-          <span>{{ successMessage }}</span>
-        </div>
-        <div *ngIf="errorMessage" class="form-message form-error">
-          <i class="bi bi-exclamation-circle"></i>
-          <span>{{ errorMessage }}</span>
-        </div>
+        @if (errorMessage) {
+          <div class="el-message el-message--error">{{ errorMessage }}</div>
+        }
 
         <form (ngSubmit)="onSubmit()" novalidate>
           <div class="form-section">
-            <h3 class="section-title">Ваши контактные данные</h3>
+            <h3 class="el-heading el-heading--sm">Ваши контактные данные</h3>
             <div class="form-row">
-              <div class="form-field" [class.invalid]="showNameError">
-                <label for="customerName">Ваше имя <span class="required">*</span></label>
+              <div class="form-field el-field" [class.invalid]="showNameError">
+                <label class="el-label" for="customerName">Ваше имя <span class="el-required">*</span></label>
                 <input
+                  class="el-input"
                   type="text"
                   id="customerName"
                   name="customerName"
@@ -60,11 +39,14 @@
                   [(ngModel)]="orderData.customerName"
                   (ngModelChange)="saveFormState()"
                   (blur)="markTouched('name')">
-                <span class="field-error-text" *ngIf="showNameError">Введите ваше имя (минимум 2 символа)</span>
+                @if (showNameError) {
+                  <span class="field-error-text el-field-error">Введите ваше имя (минимум 2 символа)</span>
+                }
               </div>
-              <div class="form-field" [class.invalid]="showPhoneError">
-                <label for="customerPhone">Телефон <span class="required">*</span></label>
+              <div class="form-field el-field" [class.invalid]="showPhoneError">
+                <label class="el-label" for="customerPhone">Телефон <span class="el-required">*</span></label>
                 <input
+                  class="el-input"
                   type="tel"
                   id="customerPhone"
                   name="customerPhone"
@@ -72,13 +54,16 @@
                   [(ngModel)]="orderData.customerPhone"
                   (ngModelChange)="saveFormState()"
                   (blur)="markTouched('phone')">
-                <span class="field-error-text" *ngIf="showPhoneError">Введите корректный номер телефона, например +7 913 987 25 54</span>
+                @if (showPhoneError) {
+                  <span class="field-error-text el-field-error">Введите корректный номер телефона, например +7 913 987 25 54</span>
+                }
               </div>
             </div>
             <div class="form-row">
-              <div class="form-field" [class.invalid]="showEmailError">
-                <label for="customerEmail">E-mail</label>
+              <div class="form-field el-field" [class.invalid]="showEmailError">
+                <label class="el-label" for="customerEmail">E-mail</label>
                 <input
+                  class="el-input"
                   type="email"
                   id="customerEmail"
                   name="customerEmail"
@@ -86,19 +71,22 @@
                   [(ngModel)]="orderData.customerEmail"
                   (ngModelChange)="saveFormState()"
                   (blur)="markTouched('email')">
-                <span class="field-error-text" *ngIf="showEmailError">Укажите корректный e-mail</span>
+                @if (showEmailError) {
+                  <span class="field-error-text el-field-error">Укажите корректный e-mail</span>
+                }
               </div>
             </div>
           </div>
 
           <div class="form-section">
-            <h3 class="section-title">Информация о торте</h3>
+            <h3 class="el-heading el-heading--sm">Информация о торте</h3>
             <div class="form-row">
-              <div class="form-field" [class.invalid]="showCakeError">
-                <label for="cakeCombobox">Торт</label>
+              <div class="form-field el-field" [class.invalid]="showCakeError">
+                <label class="el-label" for="cakeCombobox">Торт</label>
                 <div class="form-field-value">
                   <div class="combobox">
                     <input
+                      class="el-input"
                       type="text"
                       id="cakeCombobox"
                       name="cakeCombobox"
@@ -110,27 +98,34 @@
                       (focus)="onCakeFocus()"
                       (blur)="onCakeBlur()"
                       (keydown)="onCakeKeyDown($event)">
-                    <i class="bi bi-chevron-down combobox-arrow"></i>
-                    <ul class="combobox-list" *ngIf="cakeDropdownOpen && cakeFiltered.length">
-                      <li
-                        *ngFor="let cake of cakeFiltered; let i = index"
-                        [class.active]="i === cakeActiveIndex"
-                        (mousedown)="selectCake(cake)">{{ cake.name }}</li>
-                    </ul>
+                    <i class="bi bi-chevron-down combobox-arrow" aria-hidden="true"></i>
+                    @if (cakeDropdownOpen && cakeFiltered.length) {
+                      <ul class="combobox-list">
+                        @for (cake of cakeFiltered; track cake.id; let i = $index) {
+                          <li
+                            [class.active]="i === cakeActiveIndex"
+                            (mousedown)="selectCake(cake)">{{ cake.name }}</li>
+                        }
+                      </ul>
+                    }
                   </div>
-                  <img
-                    *ngIf="selectedCakePreviewUrl"
-                    [src]="selectedCakePreviewUrl"
-                    [alt]="selectedCake?.name ?? ''"
-                    class="preview-thumb"
-                    (error)="onPreviewError($event)">
+                  @if (selectedCakePreviewUrl) {
+                    <img
+                      [src]="selectedCakePreviewUrl"
+                      [alt]="(selectedCake?.name ?? 'Торт') + ' — торт на заказ в Новосибирске'"
+                      class="preview-thumb"
+                      (error)="onPreviewError($event)">
+                  }
                 </div>
-                <span class="field-error-text" *ngIf="showCakeError">Выберите торт или укажите свой дизайн</span>
+                @if (showCakeError) {
+                  <span class="field-error-text el-field-error">Выберите торт или укажите свой дизайн</span>
+                }
               </div>
-              <div class="form-field" [class.invalid]="showDateError">
-                <label for="deliveryDate">Желаемая дата <span class="required">*</span></label>
+              <div class="form-field el-field" [class.invalid]="showDateError">
+                <label class="el-label" for="deliveryDate">Желаемая дата <span class="el-required">*</span></label>
                 <div class="date-picker">
                   <input
+                    class="el-input"
                     type="text"
                     id="deliveryDate"
                     name="deliveryDate"
@@ -140,38 +135,46 @@
                     placeholder="ДД.ММ.ГГГГ"
                     (click)="toggleDatePicker()"
                     (blur)="markTouched('date')">
-                  <i class="bi bi-calendar3 date-picker-icon" (click)="toggleDatePicker()"></i>
-                  <div class="date-picker-panel" *ngIf="datePickerOpen" (wheel)="onDateWheel($event)">
-                    <div class="date-picker-header">
-                      <button type="button" class="date-picker-nav" (click)="previousMonth()" aria-label="Предыдущий месяц">&#8249;</button>
-                      <span class="date-picker-title">{{ datePickerLabel }}</span>
-                      <button type="button" class="date-picker-nav" (click)="nextMonth()" aria-label="Следующий месяц">&#8250;</button>
+                  <i class="bi bi-calendar3 date-picker-icon" aria-hidden="true" (click)="toggleDatePicker()"></i>
+                  @if (datePickerOpen) {
+                    <div class="date-picker-panel" (wheel)="onDateWheel($event)">
+                      <div class="date-picker-header">
+                        <button type="button" class="date-picker-nav" (click)="previousMonth()" aria-label="Предыдущий месяц">&#8249;</button>
+                        <span class="date-picker-title">{{ datePickerLabel }}</span>
+                        <button type="button" class="date-picker-nav" (click)="nextMonth()" aria-label="Следующий месяц">&#8250;</button>
+                      </div>
+                      <div class="date-picker-weekdays">
+                        @for (wd of weekdays; track wd) {
+                          <span class="date-picker-weekday">{{ wd }}</span>
+                        }
+                      </div>
+                      <div class="date-picker-grid">
+                        @for (day of dateGridDays; track $index) {
+                          <button
+                            type="button"
+                            class="date-picker-day"
+                            [class.empty]="day === null"
+                            [class.disabled]="day !== null && isDateDisabled(day)"
+                            [class.selected]="day !== null && isSelectedDate(day)"
+                            [disabled]="day === null"
+                            (click)="day !== null && selectDate(day)">{{ day ?? '' }}</button>
+                        }
+                      </div>
                     </div>
-                    <div class="date-picker-weekdays">
-                      <span *ngFor="let wd of weekdays" class="date-picker-weekday">{{ wd }}</span>
-                    </div>
-                    <div class="date-picker-grid">
-                      <button
-                        type="button"
-                        class="date-picker-day"
-                        *ngFor="let day of dateGridDays"
-                        [class.empty]="day === null"
-                        [class.disabled]="day !== null && isDateDisabled(day)"
-                        [class.selected]="day !== null && isSelectedDate(day)"
-                        [disabled]="day === null"
-                        (click)="day !== null && selectDate(day)">{{ day ?? '' }}</button>
-                    </div>
-                  </div>
+                  }
                 </div>
-                <span class="field-error-text" *ngIf="showDateError">Выберите дату (не раньше сегодняшнего дня)</span>
+                @if (showDateError) {
+                  <span class="field-error-text el-field-error">Выберите дату (не раньше сегодняшнего дня)</span>
+                }
               </div>
             </div>
             <div class="form-row">
-              <div class="form-field">
-                <label for="fillingCombobox">Начинка</label>
+              <div class="form-field el-field">
+                <label class="el-label" for="fillingCombobox">Начинка</label>
                 <div class="form-field-value">
                   <div class="combobox">
                     <input
+                      class="el-input"
                       type="text"
                       id="fillingCombobox"
                       name="fillingCombobox"
@@ -183,25 +186,30 @@
                       (focus)="onFillingFocus()"
                       (blur)="onFillingBlur()"
                       (keydown)="onFillingKeyDown($event)">
-                    <i class="bi bi-chevron-down combobox-arrow"></i>
-                    <ul class="combobox-list" *ngIf="fillingDropdownOpen && fillingFiltered.length">
-                      <li
-                        *ngFor="let filling of fillingFiltered; let i = index"
-                        [class.active]="i === fillingActiveIndex"
-                        (mousedown)="selectFilling(filling)">{{ filling.name }}</li>
-                    </ul>
+                    <i class="bi bi-chevron-down combobox-arrow" aria-hidden="true"></i>
+                    @if (fillingDropdownOpen && fillingFiltered.length) {
+                      <ul class="combobox-list">
+                        @for (filling of fillingFiltered; track filling.id; let i = $index) {
+                          <li
+                            [class.active]="i === fillingActiveIndex"
+                            (mousedown)="selectFilling(filling)">{{ filling.name }}</li>
+                        }
+                      </ul>
+                    }
                   </div>
-                  <img
-                    *ngIf="selectedFillingPreviewUrl"
-                    [src]="selectedFillingPreviewUrl"
-                    [alt]="selectedFilling?.name ?? ''"
-                    class="preview-thumb"
-                    (error)="onPreviewError($event)">
+                  @if (selectedFillingPreviewUrl) {
+                    <img
+                      [src]="selectedFillingPreviewUrl"
+                      [alt]="(selectedFilling?.name ?? 'Начинка') + ' — начинка для торта, Eltorto'"
+                      class="preview-thumb"
+                      (error)="onPreviewError($event)">
+                  }
                 </div>
               </div>
-              <div class="form-field" [class.invalid]="showWeightError">
-                <label for="weight">Вес торта (кг)</label>
+              <div class="form-field el-field" [class.invalid]="showWeightError">
+                <label class="el-label" for="weight">Вес торта (кг)</label>
                 <input
+                  class="el-input"
                   type="number"
                   id="weight"
                   name="weight"
@@ -209,13 +217,16 @@
                   [(ngModel)]="orderData.weight"
                   (ngModelChange)="saveFormState()"
                   (blur)="markTouched('weight')">
-                <span class="field-error-text" *ngIf="showWeightError">Вес должен быть от 0 до 100 кг</span>
+                @if (showWeightError) {
+                  <span class="field-error-text el-field-error">Вес должен быть от 0 до 100 кг</span>
+                }
               </div>
             </div>
             <div class="form-row">
-              <div class="form-field">
-                <label for="deliveryAddress">Адрес доставки</label>
+              <div class="form-field el-field">
+                <label class="el-label" for="deliveryAddress">Адрес доставки</label>
                 <input
+                  class="el-input"
                   type="text"
                   id="deliveryAddress"
                   name="deliveryAddress"
@@ -227,9 +238,10 @@
           </div>
 
           <div class="form-section">
-            <h3 class="section-title">Дизайн и оформление</h3>
-            <div class="form-field" [class.invalid]="showDescriptionError">
+            <h3 class="el-heading el-heading--sm">Дизайн и оформление</h3>
+            <div class="form-field el-field" [class.invalid]="showDescriptionError">
               <textarea
+                class="el-textarea"
                 id="customCakeDescription"
                 name="customCakeDescription"
                 rows="4"
@@ -237,14 +249,17 @@
                 [(ngModel)]="orderData.customCakeDescription"
                 (ngModelChange)="saveFormState()"
                 (blur)="markTouched('description')"></textarea>
-              <span class="field-error-text" *ngIf="showDescriptionError">Текст не должен превышать 2000 символов</span>
+              @if (showDescriptionError) {
+                <span class="field-error-text el-field-error">Текст не должен превышать 2000 символов</span>
+              }
             </div>
           </div>
 
           <div class="form-section">
-            <h3 class="section-title">Комментарий</h3>
-            <div class="form-field" [class.invalid]="showCommentError">
+            <h3 class="el-heading el-heading--sm">Комментарий</h3>
+            <div class="form-field el-field" [class.invalid]="showCommentError">
               <textarea
+                class="el-textarea"
                 id="comment"
                 name="comment"
                 rows="3"
@@ -252,52 +267,55 @@
                 [(ngModel)]="orderData.comment"
                 (ngModelChange)="saveFormState()"
                 (blur)="markTouched('comment')"></textarea>
-              <span class="field-error-text" *ngIf="showCommentError">Текст не должен превышать 1000 символов</span>
+              @if (showCommentError) {
+                <span class="field-error-text el-field-error">Текст не должен превышать 1000 символов</span>
+              }
             </div>
           </div>
 
-          <button type="submit" class="submit-btn" [disabled]="isLoading">
-            <i class="bi bi-send"></i>
+          <button type="submit" class="el-btn el-btn-solid el-btn-block" [disabled]="isLoading">
+            <i class="bi bi-send" aria-hidden="true"></i>
             <span>Отправить заказ</span>
           </button>
+
+          @if (successMessage) {
+            <div class="el-message el-message--success">{{ successMessage }}</div>
+          }
         </form>
 
-        <div class="form-footer">
-          <i class="bi bi-shield-check"></i>
-          <span>Нажимая на кнопку «Отправить заказ», вы даёте согласие на обработку персональных данных</span>
-        </div>
+        <p class="el-form-note">Нажимая на кнопку «Отправить заказ», вы даёте согласие на обработку персональных данных</p>
       </div>
 
-      <aside class="order-info animate-on-scroll">
+      <aside class="order-info el-panel el-panel--tint animate-on-scroll">
         <div class="info-section">
           <h2 class="info-title">Как мы работаем</h2>
           <ul class="steps-list">
             <li class="step-item">
-              <span class="step-icon"><i class="bi bi-clipboard-check"></i></span>
-              <div class="step-text">
-                <h3>Вы оставляете заявку</h3>
-                <p>Заполните форму заказа или свяжитесь с нами любым удобным способом.</p>
+              <span class="step-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
+              <div class="step-body">
+                <h3 class="step-title">Вы оставляете заявку</h3>
+                <p class="step-description">Заполните форму заказа или свяжитесь с нами любым удобным способом.</p>
               </div>
             </li>
             <li class="step-item">
-              <span class="step-icon"><i class="bi bi-chat-dots"></i></span>
-              <div class="step-text">
-                <h3>Обсуждаем детали</h3>
-                <p>Мы учтем все пожелания и предложим лучшие варианты.</p>
+              <span class="step-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+              <div class="step-body">
+                <h3 class="step-title">Обсуждаем детали</h3>
+                <p class="step-description">Мы учтем все пожелания и предложим лучшие варианты.</p>
               </div>
             </li>
             <li class="step-item">
-              <span class="step-icon"><i class="bi bi-cake2"></i></span>
-              <div class="step-text">
-                <h3>Создаем ваш торт</h3>
-                <p>Готовим из лучших ингредиентов с любовью и вниманием к деталям.</p>
+              <span class="step-icon"><i class="bi bi-cake2" aria-hidden="true"></i></span>
+              <div class="step-body">
+                <h3 class="step-title">Создаем ваш торт</h3>
+                <p class="step-description">Готовим из лучших ингредиентов с любовью и вниманием к деталям.</p>
               </div>
             </li>
             <li class="step-item">
-              <span class="step-icon"><i class="bi bi-truck"></i></span>
-              <div class="step-text">
-                <h3>Доставка и радость</h3>
-                <p>Аккуратно доставим торт к вашему празднику в нужное время.</p>
+              <span class="step-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+              <div class="step-body">
+                <h3 class="step-title">Доставка и радость</h3>
+                <p class="step-description">Аккуратно доставим торт к вашему празднику в нужное время.</p>
               </div>
             </li>
           </ul>
@@ -305,25 +323,25 @@
 
         <div class="info-section">
           <h2 class="info-title">
-            <i class="bi bi-question-circle"></i>
+            <i class="bi bi-question-circle" aria-hidden="true"></i>
             Есть вопросы?
           </h2>
           <p class="info-text">Мы с радостью поможем вам с выбором и ответим на все вопросы!</p>
           <ul class="contact-list">
             <li>
-              <i class="bi bi-telephone"></i>
+              <i class="bi bi-telephone" aria-hidden="true"></i>
               <a [href]="getPhoneLink(phone)">{{ phone }}</a>
             </li>
             <li>
-              <i class="bi bi-envelope"></i>
+              <i class="bi bi-envelope" aria-hidden="true"></i>
               <a [href]="'mailto:' + email">{{ email }}</a>
             </li>
             <li>
-              <i class="bi bi-geo-alt"></i>
+              <i class="bi bi-geo-alt" aria-hidden="true"></i>
               <span>{{ address }}</span>
             </li>
             <li>
-              <i class="bi bi-clock"></i>
+              <i class="bi bi-clock" aria-hidden="true"></i>
               <span>Пн-Вс: {{ workingHours }}</span>
             </li>
           </ul>
@@ -331,5 +349,17 @@
       </aside>
 
     </div>
+
+    <section class="order-faq">
+      <h2 class="el-heading el-heading--md">Частые вопросы о заказе и доставке</h2>
+      <div class="order-faq-list">
+        @for (item of faqItems; track item.question) {
+          <details>
+            <summary>{{ item.question }}</summary>
+            <p>{{ item.answer }}</p>
+          </details>
+        }
+      </div>
+    </section>
   </div>
 </div>

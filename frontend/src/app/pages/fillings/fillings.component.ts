@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { ApiService, Filling } from '../../services/api.service';
 import { ImagePreviewDialogComponent } from '../../shared/image-preview-dialog/image-preview-dialog.component';
@@ -7,12 +8,13 @@ import { ImagePreviewDialogComponent } from '../../shared/image-preview-dialog/i
 @Component({
   selector: 'app-fillings',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './fillings.component.html',
   styleUrls: ['./fillings.component.scss']
 })
 export class FillingsComponent implements OnInit, AfterViewInit {
   fillings: Filling[] = [];
+  skeletons = [1, 2, 3, 4, 5, 6];
   isLoading = true;
   error: string | null = null;
 
@@ -54,8 +56,7 @@ export class FillingsComponent implements OnInit, AfterViewInit {
         this.isLoading = false;
         setTimeout(() => this.checkVisibility(), 100);
       },
-      error: (err: any) => {
-        console.error('Error loading fillings:', err);
+      error: () => {
         this.error = 'Не удалось загрузить начинки';
         this.isLoading = false;
       }

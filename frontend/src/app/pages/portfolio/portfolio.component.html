@@ -1,114 +1,134 @@
-<div class="portfolio-page">
-  <!-- Hero секция -->
-  <section class="portfolio-hero">
-    <div class="portfolio-hero-bg"></div>
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-8 text-center portfolio-hero-content animate-on-scroll">
-          <h1 class="portfolio-hero-title">Наше портфолио</h1>
-          <p class="portfolio-hero-description">
-            Каждый торт — это история, рассказанная на языке сладостей.<br>
-            Вдохновляйтесь нашими работами и воплощайте свои идеи
-          </p>
-        </div>
+<div class="el-page portfolio-page">
+  <header class="el-page-head">
+    <div class="el-container">
+      @if (categoryContent) {
+        <nav class="portfolio-breadcrumbs" aria-label="Хлебные крошки">
+          <a routerLink="/">Главная</a>
+          <span>/</span>
+          <a routerLink="/portfolio">Портфолио</a>
+          <span>/</span>
+          <span aria-current="page">{{ categoryContent.name }}</span>
+        </nav>
+      }
+      <h1 class="el-page-title">{{ pageTitle }}</h1>
+      <p class="el-page-lead">{{ pageLead }}</p>
+    </div>
+  </header>
+
+  @if (selectedCategory !== 'all') {
+    <div class="portfolio-intro">
+      <div class="el-container">
+        @if (designText) {
+          <p>{{ designText }}</p>
+        }
+        <p class="portfolio-intro-links">
+          Подобрать начинку можно в <a routerLink="/fillings">каталоге начинок</a>,
+          а оставить заявку — на <a routerLink="/order">странице заказа</a>.
+        </p>
       </div>
     </div>
-    <div class="portfolio-wave">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
-        <path fill="#FFF5EB" fill-opacity="1" d="M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,208C960,213,1056,203,1152,186.7C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
-      </svg>
-    </div>
-  </section>
+  }
 
-  <!-- Фильтры по категориям -->
   <div class="filters-section">
-    <div class="container">
-      <div class="filters-wrapper">
-        <div class="filters-scroll">
-          <button
+    <div class="el-container">
+      <div class="filters-scroll">
+        <a
+          class="filter-btn"
+          routerLink="/portfolio"
+          [class.active]="selectedCategory === 'all'">
+          Все торты
+        </a>
+        @for (category of categories; track category.id) {
+          <a
             class="filter-btn"
-            [class.active]="selectedCategory === 'all'"
-            (click)="resetFilter()">
-            <i class="bi bi-grid-3x3-gap-fill me-1"></i>
-            Все торты
-          </button>
-          <button
-            *ngFor="let category of categories"
-            class="filter-btn"
-            [class.active]="selectedCategory === category.slug"
-            (click)="filterByCategory(category.slug, category.name)">
-            <i class="bi bi-tag-fill me-1"></i>
+            [routerLink]="['/portfolio', category.slug]"
+            [class.active]="selectedCategory === category.slug">
             {{ category.name }}
-          </button>
-        </div>
+          </a>
+        }
       </div>
     </div>
   </div>
 
-  <!-- Галерея -->
   <section class="portfolio-grid-section">
-    <div class="container">
-      <div *ngIf="isLoading" class="loading-container">
-        <div class="cake-loader"></div>
-      </div>
-
-      <div *ngIf="error" class="alert alert-warning text-center">
-        {{ error }}
-      </div>
-
-      <div class="row g-4" *ngIf="!isLoading && !error">
-        <div class="col-md-6 col-lg-4" *ngFor="let cake of cakes; trackBy: trackById; let i = index">
-          <div class="portfolio-card animate-on-scroll" [style.animation-delay]="i * 0.05 + 's'">
-            <div class="portfolio-card-image" (click)="openImagePreview(getCakeImageUrl(cake), cake.name)">
-              <img
-                [src]="getCakeImageUrl(cake)"
-                [alt]="cake.name"
-                loading="lazy"
-                (error)="handleImageError($event)">
-            </div>
-            <div class="portfolio-card-content">
-              <h3 class="portfolio-card-title">{{ cake.name }}</h3>
-            </div>
-          </div>
+    <div class="el-container">
+      <h2 class="visually-hidden">{{ categoryContent ? 'Каталог: ' + categoryContent.name : 'Торты на заказ в Новосибирске' }}</h2>
+      @if (isLoading) {
+        <div class="portfolio-grid">
+          @for (item of skeletons; track item) {
+            <div class="portfolio-skeleton el-skeleton"></div>
+          }
         </div>
-      </div>
-
-      <!-- Пустое состояние -->
-      <div *ngIf="!isLoading && !error && cakes.length === 0" class="text-center py-5">
-        <i class="bi bi-emoji-frown" style="font-size: 3rem; color: #D9C5B0;"></i>
-        <p class="mt-3" style="color: #7F6B58;">В этой категории пока нет тортов</p>
-      </div>
-
-      <!-- Пагинация -->
-      <div *ngIf="!isLoading && totalPages > 1" class="pagination-wrapper text-center mt-5">
-        <nav aria-label="Пагинация">
-          <ul class="pagination justify-content-center">
-            <li class="page-item" [class.disabled]="currentPage === 1">
-              <button class="page-link" (click)="changePage(currentPage - 1)">
-                <i class="bi bi-chevron-left"></i>
-                Предыдущая
-              </button>
-            </li>
-            <li class="page-item" *ngFor="let page of getPageNumbers()">
+      } @else if (error) {
+        <div class="el-state el-state-error">{{ error }}</div>
+      } @else if (cakes.length === 0) {
+        <div class="el-state">В этой категории пока нет тортов</div>
+      } @else {
+        <div class="portfolio-grid">
+          @for (cake of cakes; track cake.id) {
+            <article class="portfolio-card animate-on-scroll">
               <button
-                class="page-link"
+                class="portfolio-card-image"
+                type="button"
+                [attr.aria-label]="cake.name"
+                (click)="openImagePreview(getCakeImageUrl(cake), cake.name)">
+                <img
+                  [src]="getCakeImageUrl(cake)"
+                  [alt]="cake.name + ' — торт на заказ в Новосибирске'"
+                  loading="lazy"
+                  (error)="handleImageError($event)">
+              </button>
+              <div class="portfolio-card-footer">
+                <h3 class="portfolio-card-title">{{ cake.name }}</h3>
+                <button
+                  class="portfolio-order-btn"
+                  type="button"
+                  [attr.aria-label]="'Заказать торт: ' + cake.name"
+                  (click)="orderCake(cake)">Заказать</button>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (totalPages > 1) {
+          <nav class="portfolio-pagination" aria-label="Пагинация">
+            <button
+              class="portfolio-page-btn portfolio-page-arrow"
+              type="button"
+              aria-label="Предыдущая страница"
+              [disabled]="currentPage === 1"
+              (click)="changePage(currentPage - 1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            @for (page of getPageNumbers(); track page) {
+              <button
+                class="portfolio-page-btn"
+                type="button"
                 [class.active]="currentPage === page"
+                [attr.aria-current]="currentPage === page ? 'page' : null"
                 (click)="changePage(page)">
                 {{ page }}
               </button>
-            </li>
-            <li class="page-item" [class.disabled]="currentPage === totalPages">
-              <button class="page-link" (click)="changePage(currentPage + 1)">
-                Следующая
-                <i class="bi bi-chevron-right"></i>
-              </button>
-            </li>
-          </ul>
-        </nav>
-        <p class="mt-2 small" style="color: #7F6B58;">
-          Показано {{ cakes.length }} из {{ totalItems }} тортов
-        </p>
-      </div>
+            }
+
+            <button
+              class="portfolio-page-btn portfolio-page-arrow"
+              type="button"
+              aria-label="Следующая страница"
+              [disabled]="currentPage === totalPages"
+              (click)="changePage(currentPage + 1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </nav>
+
+          <p class="portfolio-count">Показано {{ visibleFrom }}–{{ visibleTo }} из {{ totalItems }} тортов</p>
+        }
+      }
     </div>
   </section>
 </div>

@@ -1,6 +1,10 @@
 <div class="preview-container">
-  <button mat-icon-button class="close-btn" (click)="dialogRef.close()">
+  <button mat-icon-button class="close-btn" aria-label="Закрыть" (click)="dialogRef.close()">
     <mat-icon>close</mat-icon>
   </button>
-  <img [src]="data.imageUrl" [alt]="data.alt || 'Превью'" />
+  @if (!failed) {
+    <img [src]="data.imageUrl" [alt]="data.alt || 'Превью'" (error)="failed = true" />
+  } @else {
+    <p class="preview-error">Фото недоступно</p>
+  }
 </div>

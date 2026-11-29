@@ -1,135 +1,136 @@
-<div class="reviews-page">
-  <section class="reviews-hero">
-    <div class="reviews-hero-bg"></div>
-
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-8 text-center animate-on-scroll">
-          <h1>Отзывы наших клиентов</h1>
-          <p>
-            Ваши слова — наша главная награда. Спасибо, что доверяете нам самые важные моменты!<br>
-          </p>
-        </div>
-      </div>
+<div class="el-page reviews-page">
+  <header class="el-page-head">
+    <div class="el-container">
+      <h1 class="el-page-title">Отзывы наших клиентов</h1>
+      <p class="el-page-lead">Спасибо, что доверяете нам самые важные моменты</p>
     </div>
-
-    <div class="reviews-wave">
-      <svg viewBox="0 0 1440 320">
-        <path d="M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,208C960,213,1056,203,1152,186.7C1248,171,1344,149,1392,138.7L1440,128L1440,320L0,320Z"></path>
-      </svg>
-    </div>
-  </section>
+  </header>
 
   <div class="reviews-content">
-    <div class="container py-5">
-
+    <div class="el-container">
       <div class="reviews-layout">
-
         <div class="reviews-left">
-
           <div class="reviews-heading animate-on-scroll">
-            <h2 class="reviews-title">Что говорят о нас</h2>
+            <h2 class="el-heading el-heading--lg">Что говорят о нас</h2>
             <p class="reviews-subtitle">Более 14 лет радуем наших клиентов!</p>
           </div>
 
-          <div *ngIf="isLoading" class="text-center py-5">
-            <div class="spinner-border"></div>
-          </div>
-
-          <div *ngIf="error" class="alert alert-warning text-center">
-            {{ error }}
-          </div>
-
-          <div *ngIf="!isLoading && !error" class="reviews-grid">
-            <div class="review-card-wrap animate-on-scroll"
-                *ngFor="let review of testimonials; let i = index"
-                [style.animation-delay]="i * 0.05 + 's'">
-              <div class="review-card">
-                <i class="bi bi-quote quote-icon"></i>
-                <div class="review-text" [innerHTML]="review.text | sanitizeHtml"></div>
-                <div class="review-meta">
-                  <strong class="review-author">{{ review.author }}</strong>
-                  <span class="review-date">{{ review.date | date:'dd.MM.yyyy' }}</span>
-                </div>
-                <div *ngIf="review.rating" class="review-stars">
-                  <i *ngFor="let star of stars" class="bi bi-star-fill"
-                      [class.filled]="star <= review.rating"></i>
-                </div>
-              </div>
+          @if (isLoading) {
+            <div class="reviews-grid">
+              @for (item of skeletons; track item) {
+                <div class="review-skeleton el-skeleton"></div>
+              }
             </div>
-          </div>
+          } @else if (error) {
+            <div class="el-state el-state-error">{{ error }}</div>
+          } @else {
+            <div class="reviews-grid">
+              @for (review of testimonials; track review.id) {
+                <article class="review-card animate-on-scroll">
+                  <i class="bi bi-quote review-quote" aria-hidden="true"></i>
+                  <div class="review-text" [innerHTML]="review.text | sanitizeHtml"></div>
+                  <div class="review-divider"></div>
+                  <div class="review-footer">
+                    @if (review.rating) {
+                      <div class="review-stars">
+                        @for (star of stars; track star) {
+                          <svg class="review-star" [class.review-star--empty]="star > (review.rating || 5)" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2.5L14.9 8.7L21.7 9.5L16.7 14.1L18 20.8L12 17.5L6 20.8L7.3 14.1L2.3 9.5L9.1 8.7Z" stroke-width="1"/>
+                          </svg>
+                        }
+                      </div>
+                    }
+                    <div class="review-person">
+                      <span class="review-author">{{ review.author }}</span>
+                      <span class="review-date">{{ review.date | date:'dd.MM.yyyy' }}</span>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
 
-          <div class="text-center mt-4" *ngIf="hasMore">
-            <button class="btn btn-outline btn-lg" (click)="loadMore()">
-              Показать ещё отзывы
-              <i class="bi bi-chevron-down"></i>
-            </button>
-          </div>
-
+            @if (hasMore) {
+              <div class="reviews-more">
+                <button class="el-btn" type="button" (click)="loadMore()">
+                  Показать ещё отзывы
+                  <svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true">
+                    <path d="M1 1L8 8L15 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            }
+          }
         </div>
 
-        <div class="reviews-right">
-
-          <div class="review-form-block animate-on-scroll">
+        <aside class="reviews-right">
+          <div class="el-panel review-form-block animate-on-scroll">
             <div class="form-header">
-              <h3>Оставить отзыв</h3>
-              <i class="bi bi-heart-fill form-heart-icon"></i>
+              <h2 class="el-heading el-heading--md">Оставить отзыв</h2>
+              <i class="bi bi-heart-fill form-heart-icon" aria-hidden="true"></i>
             </div>
             <p class="form-subtitle">Ваше мнение очень важно для нас и помогает становиться лучше!</p>
 
-            <div *ngIf="submitted" class="form-message form-success">
-              <i class="bi bi-check-circle"></i>
-              <span>Спасибо! Ваш отзыв отправлен на модерацию</span>
-            </div>
-
-            <div *ngIf="errorMessage" class="form-message form-error">
-              <i class="bi bi-exclamation-circle"></i>
-              <span>{{ errorMessage }}</span>
-            </div>
+            @if (errorMessage) {
+              <div class="el-message el-message--error">{{ errorMessage }}</div>
+            }
 
             <form (ngSubmit)="submit()" #reviewForm="ngForm">
-              <div class="form-field">
-                <label for="review-name">Ваше имя</label>
-                <input id="review-name" type="text" name="author"
-                    [(ngModel)]="formModel.author"
-                    placeholder="Введите ваше имя">
+              <div class="el-field">
+                <label class="el-label" for="review-name">Ваше имя</label>
+                <input
+                  class="el-input"
+                  id="review-name"
+                  type="text"
+                  name="author"
+                  [(ngModel)]="formModel.author"
+                  placeholder="Введите ваше имя">
               </div>
 
-              <div class="form-field">
-                <label>Оцените нас</label>
+              <div class="el-field">
+                <span class="el-label">Оцените нас</span>
                 <div class="rating-select">
-                  <i *ngFor="let star of stars"
-                      class="bi rating-star"
-                      [ngClass]="star <= displayRating ? 'bi-star-fill filled' : 'bi-star'"
+                  @for (star of stars; track star) {
+                    <button
+                      class="rating-star"
+                      type="button"
+                      [class.rating-star--filled]="star <= displayRating"
+                      [attr.aria-label]="star + ' из 5'"
                       (mouseenter)="onHover(star)"
                       (mouseleave)="onHover(null)"
-                      (click)="setRating(star)"></i>
+                      (click)="setRating(star)">
+                      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5L14.9 8.7L21.7 9.5L16.7 14.1L18 20.8L12 17.5L6 20.8L7.3 14.1L2.3 9.5L9.1 8.7Z" stroke-width="1"/>
+                      </svg>
+                    </button>
+                  }
                 </div>
               </div>
 
-              <div class="form-field">
-                <label for="review-text">Ваш отзыв</label>
-                <textarea id="review-text" name="text" rows="5"
-                    [(ngModel)]="formModel.text"
-                    placeholder="Расскажите о вашем опыте..."></textarea>
+              <div class="el-field">
+                <label class="el-label" for="review-text">Ваш отзыв</label>
+                <textarea
+                  class="el-textarea"
+                  id="review-text"
+                  name="text"
+                  rows="5"
+                  [(ngModel)]="formModel.text"
+                  placeholder="Расскажите о вашем опыте..."></textarea>
               </div>
 
-              <button type="submit" class="submit-btn" [disabled]="isSubmitting">
-                <i class="bi bi-send-fill"></i>
+              <button type="submit" class="el-btn el-btn-solid el-btn-block" [disabled]="isSubmitting">
+                <i class="bi bi-send-fill" aria-hidden="true"></i>
                 {{ isSubmitting ? 'Отправка...' : 'Отправить отзыв' }}
               </button>
+
+              @if (submitted) {
+                <div class="el-message el-message--success">Спасибо! Ваш отзыв успешно отправлен на модерацию</div>
+              }
             </form>
 
-            <div class="form-footer">
-              <i class="bi bi-shield-check"></i>
-              <span>Нажимая на кнопку «Отправить отзыв», вы даёте согласие на обработку персональных данных</span>
-            </div>
+            <p class="el-form-note">Нажимая на кнопку «Отправить отзыв», вы даёте согласие на обработку персональных данных</p>
           </div>
-
-        </div>
-
+        </aside>
       </div>
-
     </div>
   </div>
 </div>

@@ -34,12 +34,10 @@ export class FooterComponent implements OnInit {
 
     this.apiService.getContacts().subscribe({
       next: (data: ContactSettings) => {
-        console.log('Contacts loaded:', data);
         this.contacts = data;
         this.isLoading = false;
       },
-      error: (err) => {
-        console.error('Error loading contacts:', err);
+      error: () => {
         this.error = 'Не удалось загрузить контакты';
         this.isLoading = false;
       }

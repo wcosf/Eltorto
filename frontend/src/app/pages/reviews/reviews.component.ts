@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, Testimonial } from '../../services/api.service';
@@ -12,8 +12,9 @@ import { SanitizeHtmlPipe } from '../../pipes/sanitize-html.pipe';
   templateUrl: './reviews.component.html',
   styleUrls: ['./reviews.component.scss']
 })
-export class ReviewsComponent implements OnInit, AfterViewInit {
+export class ReviewsComponent implements OnInit, AfterViewInit, OnDestroy {
   testimonials: Testimonial[] = [];
+  skeletons = [1, 2, 3, 4];
   isLoading = true;
   error: string | null = null;
   isSubmitting = false;
@@ -29,6 +30,7 @@ export class ReviewsComponent implements OnInit, AfterViewInit {
   hoverRating: number | null = null;
 
   private observer!: IntersectionObserver;
+  private successTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private apiService: ApiService, private recaptchaService: RecaptchaService) {}
 
@@ -39,6 +41,12 @@ export class ReviewsComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.observeElements();
+  }
+
+  ngOnDestroy(): void {
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+    }
   }
 
   initObserver() {
@@ -117,6 +125,11 @@ export class ReviewsComponent implements OnInit, AfterViewInit {
     const text = this.formModel.text.trim();
 
     this.errorMessage = '';
+    this.submitted = false;
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+      this.successTimer = null;
+    }
 
     if (!name) {
       this.errorMessage = 'Пожалуйста, укажите ваше имя';
@@ -147,9 +160,13 @@ export class ReviewsComponent implements OnInit, AfterViewInit {
           this.errorMessage = '';
           this.formModel = { author: '', text: '', rating: null };
           this.hoverRating = null;
-          setTimeout(() => {
+          if (this.successTimer != null) {
+            window.clearTimeout(this.successTimer);
+          }
+          this.successTimer = window.setTimeout(() => {
             this.submitted = false;
-          }, 5000);
+            this.successTimer = null;
+          }, 60000);
         },
         error: () => {
           this.isSubmitting = false;

@@ -1,36 +1,46 @@
-.login-container {
+.login-body {
   display: flex;
   justify-content: center;
-  align-items: center;
-
-  min-height: calc(100vh - 72px);
-  padding: 2rem;
-  background: #f5f0ed;
-  box-sizing: border-box;
 }
 
-mat-card {
+.login-form {
   width: 100%;
-  max-width: 400px;
-  padding: 2rem;
+  max-width: 440px;
+  padding: 36px 32px;
+
+  mat-form-field {
+    width: 100%;
+    margin-bottom: 8px;
+
+    --mdc-filled-text-field-container-color: var(--el-card-white);
+    --mdc-filled-text-field-label-text-color: color-mix(in srgb, var(--el-text) 70%, transparent);
+    --mdc-filled-text-field-hover-label-text-color: var(--el-accent);
+    --mdc-filled-text-field-focus-label-text-color: var(--el-accent);
+    --mdc-filled-text-field-input-text-color: var(--el-text);
+    --mdc-filled-text-field-input-text-placeholder-color: color-mix(in srgb, var(--el-text) 50%, transparent);
+    --mdc-filled-text-field-caret-color: var(--el-accent);
+    --mdc-filled-text-field-active-indicator-color: var(--el-card-border);
+    --mdc-filled-text-field-hover-active-indicator-color: var(--el-accent);
+    --mdc-filled-text-field-focus-active-indicator-color: var(--el-accent);
+    --mat-form-field-container-text-size: 20px;
+    --mat-form-field-label-text-size: 20px;
+  }
+
+  .el-btn {
+    margin-top: 8px;
+  }
+
+  .el-message {
+    margin-top: 18px;
+  }
+
+  [matSuffix] {
+    color: var(--el-text);
+  }
 }
 
-mat-form-field {
-  width: 100%;
-  margin-bottom: 1rem;
-}
-
-button {
-  width: 100%;
-  padding: 0.75rem;
-}
-
-.error {
-  margin-top: 1rem;
-  color: #d32f2f;
-  text-align: center;
-}
-
-[matSuffix] {
-  color: rgba(0, 0, 0, 0.54);
+@media (max-width: 576px) {
+  .login-form {
+    padding: 24px 20px;
+  }
 }

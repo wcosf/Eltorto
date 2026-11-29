@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService, Cake, ContactSettings, Filling, OrderRequest } from '../../services/api.service';
 import { RecaptchaService } from '../../services/recaptcha.service';
+import { StructuredDataService } from '../../core/seo/structured-data.service';
 
 const ORDER_FORM_STATE_KEY = 'orderFormState';
 const ORDER_FORM_TTL_MS = 20 * 60 * 1000;
@@ -50,6 +51,8 @@ export class OrderComponent implements OnInit, OnDestroy {
   cakeActiveIndex = -1;
   fillingActiveIndex = -1;
   private closeTimer: number | null = null;
+  private successTimer: number | null = null;
+  private resetTimer: number | null = null;
   orderData: OrderRequest = {
     customerName: '',
     customerPhone: '',
@@ -292,9 +295,29 @@ export class OrderComponent implements OnInit, OnDestroy {
       && !this.showCommentError;
   }
 
-  constructor(private apiService: ApiService, private route: ActivatedRoute, private recaptchaService: RecaptchaService) { }
+  constructor(private apiService: ApiService, private route: ActivatedRoute, private recaptchaService: RecaptchaService, private structuredData: StructuredDataService) { }
+
+  faqItems = [
+    {
+      question: 'За сколько дней лучше заказывать торт?',
+      answer: 'Обычно достаточно 2–3 дней. Сложные дизайны, большой вес и сезонные даты лучше обсуждать заранее.'
+    },
+    {
+      question: 'Сколько торта нужно на гостей?',
+      answer: 'Вес зависит от числа гостей и формата праздника. Поможем рассчитать его при подтверждении заказа.'
+    },
+    {
+      question: 'Можно ли изменить дизайн торта?',
+      answer: 'Да, обсудим правки до подтверждения заказа. Если изменения затрагивают декор, скорректируем сроки.'
+    },
+    {
+      question: 'Есть ли доставка?',
+      answer: 'Да, доставляем торты по Новосибирску. Адрес и удобный интервал согласуем заранее.'
+    }
+  ];
 
   ngOnInit(): void {
+    this.structuredData.setFaq(this.faqItems);
     const cakeParam = this.route.snapshot.queryParamMap.get('cake');
     if (cakeParam) {
       const id = Number(cakeParam);
@@ -319,16 +342,19 @@ export class OrderComponent implements OnInit, OnDestroy {
       this.fillings = fillings || [];
       if (this.hasSavedState) {
         this.applySavedSelections();
-      } else if (this.cakeIdFromUrl != null && this.cakes.some(c => c.id === this.cakeIdFromUrl)) {
-        const cake = this.cakes.find(c => c.id === this.cakeIdFromUrl)!;
-        this.selectedCakeId = this.cakeIdFromUrl;
-        this.selectedCake = cake;
-        this.cakeSearch = cake.name;
-        this.onCakeChange(this.cakeIdFromUrl);
+      }
+      if (this.cakeIdFromUrl != null) {
+        const cake = this.cakes.find(c => c.id === this.cakeIdFromUrl);
+        if (cake) {
+          this.selectedCakeId = cake.id;
+          this.selectedCake = cake;
+          this.cakeSearch = cake.name;
+          this.onCakeChange(cake.id);
+          this.saveFormState();
+        }
       }
       this.isLoading = false;
-    }).catch(error => {
-      console.error('Error loading data:', error);
+    }).catch(() => {
       this.errorMessage = 'Не удалось загрузить данные';
       this.isLoading = false;
     });
@@ -424,8 +450,15 @@ export class OrderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     document.removeEventListener('click', this.dateDocClickListener);
     document.removeEventListener('keydown', this.dateEscKeyListener);
+    this.structuredData.clearFaq();
     if (this.closeTimer != null) {
       window.clearTimeout(this.closeTimer);
+    }
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+    }
+    if (this.resetTimer != null) {
+      window.clearTimeout(this.resetTimer);
     }
   }
 
@@ -587,6 +620,11 @@ export class OrderComponent implements OnInit, OnDestroy {
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.successMessage = '';
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+      this.successTimer = null;
+    }
 
     try {
       const recaptchaToken = await this.recaptchaService.getToken('order');
@@ -606,10 +644,9 @@ export class OrderComponent implements OnInit, OnDestroy {
           this.clearFormState();
           this.resetForm();
         },
-        error: (error) => {
+        error: () => {
           this.errorMessage = 'Произошла ошибка при отправке заказа. Пожалуйста, попробуйте позже.';
           this.isLoading = false;
-          console.error('Order error:', error);
         }
       });
     } catch {
@@ -619,10 +656,16 @@ export class OrderComponent implements OnInit, OnDestroy {
   }
 
   resetForm(): void {
-    setTimeout(() => {
+    if (this.resetTimer != null) {
+      window.clearTimeout(this.resetTimer);
+    }
+    if (this.successTimer != null) {
+      window.clearTimeout(this.successTimer);
+    }
+
+    this.resetTimer = window.setTimeout(() => {
       this.clearFormState();
       this.submitted = false;
-      this.successMessage = '';
       this.orderData = {
         customerName: '',
         customerPhone: '',
@@ -649,6 +692,12 @@ export class OrderComponent implements OnInit, OnDestroy {
       this.datePickerOpen = false;
       this.attempted = false;
       this.touched = {};
+      this.resetTimer = null;
     }, 5000);
+
+    this.successTimer = window.setTimeout(() => {
+      this.successMessage = '';
+      this.successTimer = null;
+    }, 60000);
   }
 }
