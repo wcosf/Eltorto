@@ -35,6 +35,7 @@ jobs:
           rsync -avz --delete \
             --exclude='README.md' \
             --exclude='.gitignore' \
+            --exclude='.git/' \
             --exclude='infra/nginx/logs/' \
             --exclude='infra/ssl/' \
             --exclude='temp.txt' \
