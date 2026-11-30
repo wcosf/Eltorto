@@ -4,7 +4,7 @@ import subprocess
 import sys
 from datetime import datetime
 
-from backup_common import (
+from common import (
     SPOOL_DIR,
     BackupError,
     TelegramClient,

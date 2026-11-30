@@ -10,12 +10,18 @@ public class TestimonialsController : BaseApiController
 {
     private readonly ITestimonialService _testimonialService;
     private readonly IRecaptchaService _recaptchaService;
+    private readonly ISpamFilter _spamFilter;
     private readonly ILogger<TestimonialsController> _logger;
 
-    public TestimonialsController(ITestimonialService testimonialService, IRecaptchaService recaptchaService, ILogger<TestimonialsController> logger)
+    public TestimonialsController(
+        ITestimonialService testimonialService,
+        IRecaptchaService recaptchaService,
+        ISpamFilter spamFilter,
+        ILogger<TestimonialsController> logger)
     {
         _testimonialService = testimonialService;
         _recaptchaService = recaptchaService;
+        _spamFilter = spamFilter;
         _logger = logger;
     }
 
@@ -96,6 +102,14 @@ public class TestimonialsController : BaseApiController
         if (!isHuman)
         {
             return BadRequest(new { error = "Проверка капчи не пройдена" });
+        }
+
+        var isAdmin = User?.IsInRole("Admin") ?? false;
+        if (!isAdmin && _spamFilter.IsSpam($"{createDto.Author}\n{createDto.Text}", SpamContent.Review, out var rule))
+        {
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            _logger.LogWarning("[SECURITY] Spam review rejected: IP {IP}, Rule {Rule}", ip, rule);
+            return BadRequest(new { error = "Отзыв содержит недопустимый текст или ссылки" });
         }
 
         var testimonial = await _testimonialService.CreateAsync(createDto, cancellationToken);

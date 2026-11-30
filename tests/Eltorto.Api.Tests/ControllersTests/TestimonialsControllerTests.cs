@@ -1,15 +1,23 @@
-﻿namespace Eltorto.Api.Tests.Controllers;
+namespace Eltorto.Api.Tests.Controllers;
 
 public class TestimonialsControllerTests
 {
     private readonly Mock<ITestimonialService> _serviceMock;
+    private readonly Mock<IRecaptchaService> _recaptchaMock;
+    private readonly Mock<ISpamFilter> _spamFilterMock;
     private readonly TestimonialsController _controller;
 
     public TestimonialsControllerTests()
     {
         _serviceMock = new Mock<ITestimonialService>();
+        _recaptchaMock = new Mock<IRecaptchaService>();
+        _spamFilterMock = new Mock<ISpamFilter>();
         var loggerMock = new Mock<ILogger<TestimonialsController>>();
-        _controller = new TestimonialsController(_serviceMock.Object, loggerMock.Object);
+        _controller = new TestimonialsController(
+            _serviceMock.Object,
+            _recaptchaMock.Object,
+            _spamFilterMock.Object,
+            loggerMock.Object);
     }
 
     [Fact]
@@ -26,6 +34,9 @@ public class TestimonialsControllerTests
     {
         var dto = new CreateTestimonialDto();
         var created = new TestimonialDto { Id = 1 };
+        _recaptchaMock
+            .Setup(service => service.VerifyTokenAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
         _serviceMock.Setup(s => s.CreateAsync(dto, It.IsAny<CancellationToken>()))
                    .ReturnsAsync(created);
         var result = await _controller.Create(dto, CancellationToken.None);

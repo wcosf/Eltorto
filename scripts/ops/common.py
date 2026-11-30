@@ -19,8 +19,11 @@ ENV_FILE = PROJECT_ROOT / "infra" / ".env"
 STORAGE_DIR = PROJECT_ROOT / "storage"
 BACKUP_ROOT = Path("/var/backups/eltorto")
 SPOOL_DIR = BACKUP_ROOT / "spool"
-LOG_DIR = Path("/var/log/eltorto-backup")
+STATE_DIR = Path("/var/lib/eltorto")
+MONITOR_STATE_FILE = STATE_DIR / "monitor.json"
+LOG_DIR = Path("/var/log/eltorto")
 LOG_FILE = LOG_DIR / "backup.log"
+MONITOR_LOG_FILE = LOG_DIR / "monitor.log"
 
 TELEGRAM_API_ROOT = "https://api.telegram.org/bot{token}/{method}"
 TELEGRAM_PART_SIZE = 45 * 1024 * 1024
@@ -72,7 +75,7 @@ def get_setting(name: str) -> str | None:
     return value or None
 
 
-def setup_logging(name: str) -> logging.Logger:
+def setup_logging(name: str, log_file: Path = LOG_FILE) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
@@ -82,8 +85,8 @@ def setup_logging(name: str) -> logging.Logger:
     stream_handler.setFormatter(formatter)
     logger.addHandler(stream_handler)
     try:
-        LOG_DIR.mkdir(parents=True, exist_ok=True)
-        file_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")
+        log_file.parent.mkdir(parents=True, exist_ok=True)
+        file_handler = logging.FileHandler(log_file, encoding="utf-8")
         file_handler.setFormatter(formatter)
         logger.addHandler(file_handler)
     except OSError:
@@ -142,10 +145,12 @@ class TelegramClient:
         self._logger = logger
 
     @classmethod
-    def from_env(cls, logger: logging.Logger) -> "TelegramClient":
+    def from_env(
+        cls, logger: logging.Logger, thread_setting: str = "BACKUP_TELEGRAM_THREAD_ID"
+    ) -> "TelegramClient":
         token = get_setting("BACKUP_TELEGRAM_BOT_TOKEN")
         chat_id = get_setting("BACKUP_TELEGRAM_CHAT_ID")
-        thread_id = get_setting("BACKUP_TELEGRAM_THREAD_ID")
+        thread_id = get_setting(thread_setting) or get_setting("BACKUP_TELEGRAM_THREAD_ID")
         missing = [
             name
             for name, value in (
@@ -288,3 +293,22 @@ class TelegramClient:
         if not payload.get("ok"):
             raise TelegramError(f"{method}: {payload.get('description', 'unknown error')}")
         return payload["result"]
+
+
+def load_json_state(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_json_state(path: Path, state: dict) -> None:
+    ensure_directory(path.parent)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
+def truncate_text(text: str, limit: int = 160) -> str:
+    compact = " ".join(text.split())
+    return compact if len(compact) <= limit else compact[: limit - 1] + "…"

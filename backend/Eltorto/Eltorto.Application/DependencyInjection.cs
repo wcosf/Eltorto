@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IContactSettingsService, ContactSettingsService>();
         services.AddScoped<ISiteUrlProvider, SiteUrlProvider>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddSingleton<ISpamFilter, SpamFilter>();
         services.AddScoped<CakePriceBackfillService>();
         services.AddSingleton<BulkPriceHistoryService>();
 

@@ -7,7 +7,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from backup_common import (
+from common import (
     SPOOL_DIR,
     STORAGE_DIR,
     TELEGRAM_PART_SIZE,

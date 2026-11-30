@@ -3,14 +3,21 @@ from __future__ import annotations
 import os
 import sys
 
-from backup_common import BACKUP_ROOT, LOG_DIR, PROJECT_ROOT, SPOOL_DIR, ensure_directory
+from common import (
+    BACKUP_ROOT,
+    LOG_DIR,
+    PROJECT_ROOT,
+    SPOOL_DIR,
+    STATE_DIR,
+    ensure_directory,
+)
 
-CRON_FILE = "/etc/cron.d/eltorto-backup"
-LOGROTATE_FILE = "/etc/logrotate.d/eltorto-backup"
+CRON_FILE = "/etc/cron.d/eltorto-ops"
+LOGROTATE_FILE = "/etc/logrotate.d/eltorto-ops"
 
 
 def build_cron() -> str:
-    script_dir = PROJECT_ROOT / "scripts" / "backup"
+    script_dir = PROJECT_ROOT / "scripts" / "ops"
     python = sys.executable or "/usr/bin/python3"
     cron_log = LOG_DIR / "cron.log"
     lines = [
@@ -20,6 +27,8 @@ def build_cron() -> str:
         "",
         f"30 3 * * * root cd {PROJECT_ROOT} && {python} {script_dir / 'backup_db.py'} >> {cron_log} 2>&1",
         f"40 3 * * * root cd {PROJECT_ROOT} && {python} {script_dir / 'backup_storage.py'} >> {cron_log} 2>&1",
+        f"*/5 * * * * root cd {PROJECT_ROOT} && {python} {script_dir / 'monitor.py'} >> {cron_log} 2>&1",
+        f"55 23 * * * root cd {PROJECT_ROOT} && {python} {script_dir / 'monitor.py'} --digest >> {cron_log} 2>&1",
         "",
     ]
     return "\n".join(lines)
@@ -35,6 +44,21 @@ def build_logrotate() -> str:
             "    missingok",
             "    notifempty",
             "    copytruncate",
+            "}",
+            "",
+            f"{PROJECT_ROOT}/infra/nginx/logs/access.log",
+            f"{PROJECT_ROOT}/infra/nginx/logs/error.log {{",
+            "    daily",
+            "    rotate 14",
+            "    compress",
+            "    delaycompress",
+            "    missingok",
+            "    notifempty",
+            "    create 0640 root root",
+            "    sharedscripts",
+            "    postrotate",
+            "        docker exec eltorto_nginx nginx -s reopen >/dev/null 2>&1 || true",
+            "    endscript",
             "}",
             "",
         ]
@@ -54,6 +78,7 @@ def main() -> int:
 
     ensure_directory(BACKUP_ROOT, 0o700)
     ensure_directory(SPOOL_DIR, 0o700)
+    ensure_directory(STATE_DIR, 0o700)
     ensure_directory(LOG_DIR, 0o750)
 
     write_file(CRON_FILE, build_cron(), 0o644)
