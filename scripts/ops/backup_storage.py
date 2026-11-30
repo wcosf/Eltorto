@@ -16,8 +16,10 @@ from common import (
     ensure_directory,
     human_size,
     local_time_label,
+    send_alert,
     setup_logging,
     sha256_file,
+    write_heartbeat,
 )
 
 CHUNK_SIZE = 4 * 1024 * 1024
@@ -137,13 +139,24 @@ def main() -> int:
         for part in parts:
             part.unlink(missing_ok=True)
         archive.unlink(missing_ok=True)
+        write_heartbeat(
+            "backup_storage",
+            {
+                "timestamp": time.time(),
+                "files": files,
+                "archive_size": archive_size,
+                "parts": len(parts),
+            },
+        )
         logger.info("storage backup completed")
         return 0
     except BackupError as error:
         logger.error("%s", error)
+        send_alert(f"[ALERT] Бэкап фото не удался\n{error}", logger)
         return 1
     except Exception as error:
         logger.exception("unexpected failure: %s", error)
+        send_alert(f"[ALERT] Бэкап фото не удался\n{str(error)[:300]}", logger)
         return 1
 
 

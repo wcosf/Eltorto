@@ -20,6 +20,8 @@ from common import (
     BackupError,
     TelegramClient,
     load_json_state,
+    push_monitor_heartbeat,
+    read_heartbeat,
     save_json_state,
     setup_logging,
     truncate_text,
@@ -66,6 +68,10 @@ SERVER_ERROR_COOLDOWN = 900
 ERROR_LOG_COOLDOWN = 1800
 SPAM_WINDOW = 600
 SPAM_THRESHOLD = 3
+BACKUP_STALE_HOURS = 36
+DISK_ALERT_PERCENT = 85
+CERT_WARN_DAYS = 14
+ALERT_COOLDOWN = 6 * 3600
 MAX_ALERTS_PER_RUN = 8
 MAX_TRACKED_IPS = 3000
 
@@ -285,7 +291,7 @@ def process_access(lines: list[str], ctx: RunContext, state: dict, alerts: Alert
 
 def process_api_lines(lines: list[str], state: dict, alerts: Alerts, now: float) -> None:
     for line in lines:
-        if "[SECURITY]" not in line and "[AUTH]" not in line and "[SYSTEM]" not in line:
+        if not any(tag in line for tag in ("[SECURITY]", "[AUTH]", "[SYSTEM]", "[EMAIL]")):
             continue
         match = API_IP_RE.search(line)
         ip = match.group("ip").rstrip(".") if match else "unknown"
@@ -302,6 +308,17 @@ def process_api_lines(lines: list[str], state: dict, alerts: Alerts, now: float)
                     SPAM_WINDOW,
                     message,
                 )
+            continue
+
+        if "[EMAIL] Failed" in line:
+            key = "email-failure:order" if "order" in line.lower() else "email-failure:review"
+            alerts.add(
+                key,
+                "Не удалось отправить письмо",
+                "—",
+                message,
+                1800,
+            )
             continue
 
         if "Possible token theft" in line:
@@ -516,12 +533,60 @@ def certificate_days_left() -> int | None:
     return max(0, (expires - datetime.now(expires.tzinfo)).days)
 
 
-def backup_age_hours() -> float | None:
-    dumps = list(SPOOL_DIR.glob("eltorto_db_*.dump"))
-    if not dumps:
-        return None
-    newest = max(item.stat().st_mtime for item in dumps)
-    return (time.time() - newest) / 3600
+def backup_age_hours(name: str, fallback_pattern: str | None = None) -> float | None:
+    heartbeat = read_heartbeat(name)
+    timestamp = heartbeat.get("timestamp")
+    if isinstance(timestamp, (int, float)):
+        return (time.time() - timestamp) / 3600
+    if fallback_pattern:
+        dumps = list(SPOOL_DIR.glob(fallback_pattern))
+        if dumps:
+            newest = max(item.stat().st_mtime for item in dumps)
+            return (time.time() - newest) / 3600
+    return None
+
+
+def check_operations(alerts: Alerts) -> None:
+    db_age = backup_age_hours("backup_db", "eltorto_db_*.dump")
+    if db_age is not None and db_age > BACKUP_STALE_HOURS:
+        alerts.add(
+            "backup-db-stale",
+            "Бэкап БД устарел",
+            "—",
+            f"Последний успешный: {db_age:.1f} ч назад",
+            ALERT_COOLDOWN,
+        )
+
+    storage_age = backup_age_hours("backup_storage")
+    if storage_age is not None and storage_age > BACKUP_STALE_HOURS:
+        alerts.add(
+            "backup-storage-stale",
+            "Бэкап фото устарел",
+            "—",
+            f"Последний успешный: {storage_age:.1f} ч назад",
+            ALERT_COOLDOWN,
+        )
+
+    total_disk, used_disk, free_disk = shutil.disk_usage(PROJECT_ROOT)
+    used_percent = used_disk / total_disk * 100 if total_disk else 0
+    if used_percent >= DISK_ALERT_PERCENT:
+        alerts.add(
+            "disk-space",
+            "Мало места на диске",
+            "—",
+            f"Занято {used_percent:.0f}%, свободно {free_disk / 1024 ** 3:.1f} GB",
+            ALERT_COOLDOWN,
+        )
+
+    cert_days = certificate_days_left()
+    if cert_days is not None and cert_days <= CERT_WARN_DAYS:
+        alerts.add(
+            "cert-expiry",
+            "Сертификат скоро истечёт",
+            "—",
+            f"Осталось {cert_days} дн.",
+            12 * 3600,
+        )
 
 
 def fail2ban_bans() -> int | None:
@@ -543,7 +608,8 @@ def build_digest(state: dict) -> str:
     top_4xx = Counter(daily.get("paths_4xx", {})).most_common(5)
     total_disk, used_disk, free_disk = shutil.disk_usage(PROJECT_ROOT)
     cert_days = certificate_days_left()
-    backup_hours = backup_age_hours()
+    db_hours = backup_age_hours("backup_db", "eltorto_db_*.dump")
+    storage_hours = backup_age_hours("backup_storage")
     bans = fail2ban_bans()
 
     lines = [
@@ -553,9 +619,10 @@ def build_digest(state: dict) -> str:
         "Топ IP: " + (", ".join(f"{ip} ({count})" for ip, count in top_ips) or "—"),
         "Топ 4xx: " + (", ".join(f"{path} ({count})" for path, count in top_4xx) or "—"),
         f"Алертов за сутки: {daily.get('alerts', 0)}",
-        f"Диск: свободно {free_disk / 1024 ** 3:.1f} GB из {total_disk / 1024 ** 3:.1f} GB",
+        f"Диск: занято {used_disk / total_disk * 100:.0f}%, свободно {free_disk / 1024 ** 3:.1f} GB из {total_disk / 1024 ** 3:.1f} GB",
         f"Сертификат: {cert_days} дн." if cert_days is not None else "Сертификат: нет данных",
-        f"Последний бэкап БД: {backup_hours:.1f} ч назад" if backup_hours is not None else "Бэкап БД: нет данных",
+        f"Последний бэкап БД: {db_hours:.1f} ч назад" if db_hours is not None else "Бэкап БД: нет данных",
+        f"Последний бэкап фото: {storage_hours:.1f} ч назад" if storage_hours is not None else "Бэкап фото: нет данных",
         f"fail2ban, забанено: {bans}" if bans is not None else "fail2ban: нет данных",
     ]
     return "\n".join(lines)
@@ -581,6 +648,7 @@ def main() -> int:
             TelegramClient.from_env(logger, "MONITOR_TELEGRAM_THREAD_ID").send_message(text)
         prune_state(state, now)
         save_json_state(state_path, state)
+        push_monitor_heartbeat(logger, "digest")
         return 0
 
     alerts = Alerts(state, now)
@@ -593,11 +661,13 @@ def main() -> int:
     for api_log in sorted(api_dir.glob("eltorto-*.log"), key=lambda item: item.stat().st_mtime)[-2:]:
         process_api_lines(read_new_lines(api_log, state), state, alerts, now)
     process_fail2ban(read_new_lines(FAIL2BAN_LOG, state), alerts)
+    check_operations(alerts)
 
     merge_daily(state, ctx)
     dispatch(alerts.items, state, logger, args.dry_run, "MONITOR_TELEGRAM_THREAD_ID")
     prune_state(state, now)
     save_json_state(state_path, state)
+    push_monitor_heartbeat(logger, f"requests={ctx.requests}")
     logger.info("scan finished: %s requests, %s alerts", ctx.requests, len(alerts.items))
     return 0
 

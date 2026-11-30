@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Eltorto.API.Extensions;
+using Eltorto.API.Health;
 using Eltorto.API.Middleware;
 using Eltorto.API.Exceptions;
 using Eltorto.Application;
@@ -108,6 +109,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 // Add rate limited policies
 builder.Services.AddRateLimitingPolicies();
 
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
+
 var app = builder.Build();
 
 // Create directory for uploading images
@@ -170,6 +174,7 @@ app.UseAuthentication();
 app.UseMiddleware<CsrfMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks("/api/health");
 
 try
 {

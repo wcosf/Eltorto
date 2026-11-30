@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import time
 from datetime import datetime
 
 from common import (
@@ -11,9 +12,11 @@ from common import (
     ensure_directory,
     human_size,
     local_time_label,
+    send_alert,
     setup_logging,
     sha256_file,
     trim_files,
+    write_heartbeat,
 )
 
 CONTAINER_NAME = "eltorto_postgres"
@@ -71,12 +74,22 @@ def main() -> int:
         logger.info("dump delivered to Telegram")
 
         trim_files(SPOOL_DIR, "eltorto_db_*.dump", SPOOL_KEEP, logger)
+        write_heartbeat(
+            "backup_db",
+            {
+                "timestamp": time.time(),
+                "file": dump_path.name,
+                "size": dump_path.stat().st_size,
+            },
+        )
         return 0
     except BackupError as error:
         logger.error("%s", error)
+        send_alert(f"[ALERT] Бэкап БД не удался\n{error}", logger)
         return 1
     except Exception as error:
         logger.exception("unexpected failure: %s", error)
+        send_alert(f"[ALERT] Бэкап БД не удался\n{str(error)[:300]}", logger)
         return 1
 
 

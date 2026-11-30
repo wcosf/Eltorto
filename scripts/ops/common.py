@@ -312,3 +312,39 @@ def save_json_state(path: Path, state: dict) -> None:
 def truncate_text(text: str, limit: int = 160) -> str:
     compact = " ".join(text.split())
     return compact if len(compact) <= limit else compact[: limit - 1] + "…"
+
+
+def heartbeat_path(name: str) -> Path:
+    return STATE_DIR / f"{name}.json"
+
+
+def write_heartbeat(name: str, payload: dict) -> None:
+    save_json_state(heartbeat_path(name), payload)
+
+
+def read_heartbeat(name: str) -> dict:
+    return load_json_state(heartbeat_path(name))
+
+
+def send_alert(text: str, logger: logging.Logger) -> None:
+    try:
+        TelegramClient.from_env(logger, "MONITOR_TELEGRAM_THREAD_ID").send_message(text)
+    except Exception as error:
+        logger.error("failed to send alert: %s", error)
+
+
+def push_monitor_heartbeat(logger: logging.Logger, message: str = "ok") -> None:
+    url = get_setting("MONITOR_KUMA_PUSH_URL")
+    if not url:
+        return
+    parsed = urllib.parse.urlsplit(url)
+    query = dict(urllib.parse.parse_qsl(parsed.query))
+    query.update({"status": "up", "msg": message, "ping": ""})
+    target = urllib.parse.urlunsplit(
+        (parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(query), parsed.fragment)
+    )
+    try:
+        with urllib.request.urlopen(target, timeout=15) as response:
+            response.read()
+    except Exception as error:
+        logger.warning("kuma push failed: %s", error)
