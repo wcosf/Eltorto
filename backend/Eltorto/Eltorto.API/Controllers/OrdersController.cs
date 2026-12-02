@@ -1,4 +1,4 @@
-﻿using Eltorto.Application.DTOs;
+using Eltorto.Application.DTOs;
 using Eltorto.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -10,12 +10,18 @@ public class OrdersController : BaseApiController
 {
     private readonly IOrderService _orderService;
     private readonly IRecaptchaService _recaptchaService;
+    private readonly ISpamFilter _spamFilter;
     private readonly ILogger<OrdersController> _logger;
 
-    public OrdersController(IOrderService orderService, IRecaptchaService recaptchaService, ILogger<OrdersController> logger)
+    public OrdersController(
+        IOrderService orderService,
+        IRecaptchaService recaptchaService,
+        ISpamFilter spamFilter,
+        ILogger<OrdersController> logger)
     {
         _orderService = orderService;
         _recaptchaService = recaptchaService;
+        _spamFilter = spamFilter;
         _logger = logger;
     }
 
@@ -34,6 +40,15 @@ public class OrdersController : BaseApiController
             if (!isHuman)
             {
                 return BadRequest(new { error = "Проверка капчи не пройдена" });
+            }
+
+            var isAdmin = User?.IsInRole("Admin") ?? false;
+            var freeText = $"{createDto.CustomCakeDescription}\n{createDto.Comment}";
+            if (!isAdmin && _spamFilter.IsSpam(freeText, SpamContent.Order, out var rule))
+            {
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                _logger.LogWarning("[SECURITY] Spam order rejected: IP {IP}, Rule {Rule}", ip, rule);
+                return BadRequest(new { error = "Заказ содержит недопустимый текст" });
             }
 
             var order = await _orderService.CreateAsync(createDto, cancellationToken);

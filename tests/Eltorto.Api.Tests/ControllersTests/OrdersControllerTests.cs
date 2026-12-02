@@ -1,15 +1,26 @@
-﻿namespace Eltorto.Api.Tests.Controllers;
+namespace Eltorto.Api.Tests.Controllers;
 
 public class OrdersControllerTests
 {
     private readonly Mock<IOrderService> _serviceMock;
+    private readonly Mock<IRecaptchaService> _recaptchaMock;
+    private readonly Mock<ISpamFilter> _spamFilterMock;
     private readonly OrdersController _controller;
 
     public OrdersControllerTests()
     {
         _serviceMock = new Mock<IOrderService>();
+        _recaptchaMock = new Mock<IRecaptchaService>();
+        _spamFilterMock = new Mock<ISpamFilter>();
+        _recaptchaMock
+            .Setup(service => service.VerifyTokenAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
         var loggerMock = new Mock<ILogger<OrdersController>>();
-        _controller = new OrdersController(_serviceMock.Object, loggerMock.Object);
+        _controller = new OrdersController(
+            _serviceMock.Object,
+            _recaptchaMock.Object,
+            _spamFilterMock.Object,
+            loggerMock.Object);
     }
 
     [Fact]
