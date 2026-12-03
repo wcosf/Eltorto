@@ -16,10 +16,13 @@ namespace Eltorto.Application.Services;
 
 public class AuthService : IAuthService
 {
+    private static readonly TimeSpan RefreshReuseGrace = TimeSpan.FromSeconds(90);
+
     private readonly UserManager<AppUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly IConfiguration _configuration;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly RefreshTokenReuseGuard _reuseGuard;
     private readonly ILogger<AuthService> _logger;
 
     public AuthService(
@@ -27,12 +30,14 @@ public class AuthService : IAuthService
        RoleManager<IdentityRole> roleManager,
        IConfiguration configuration,
        IUnitOfWork unitOfWork,
+       RefreshTokenReuseGuard reuseGuard,
        ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _configuration = configuration;
         _unitOfWork = unitOfWork;
+        _reuseGuard = reuseGuard;
         _logger = logger;
     }
 
@@ -79,6 +84,14 @@ public class AuthService : IAuthService
 
         if (storedToken.IsRevoked || storedToken.IsUsed)
         {
+            if (!storedToken.IsRevoked && _reuseGuard.WasUsedRecently(storedToken.Token, RefreshReuseGrace))
+            {
+                _logger.LogWarning(
+                    "[AUTH] Refresh token reuse within grace window for user {UserId}. Treating as concurrent refresh race.",
+                    storedToken.UserId);
+                throw new UnauthorizedAccessException("Refresh token already used");
+            }
+
             var status = storedToken.IsRevoked ? "revoked" : "already used";
             _logger.LogWarning(
                 "[AUTH] Possible refresh token theft detected for user {UserId}. Token {TokenId} was {Status}. Revoking all sessions.",
@@ -92,6 +105,7 @@ public class AuthService : IAuthService
         var roles = await _userManager.GetRolesAsync(user);
 
         storedToken.IsUsed = true;
+        _reuseGuard.MarkUsed(storedToken.Token);
         await _unitOfWork.RefreshTokens.UpdateAsync(storedToken);
         await _unitOfWork.SaveChangesAsync();
 
