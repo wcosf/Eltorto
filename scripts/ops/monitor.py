@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import email.utils
+import ipaddress
 import re
 import shutil
 import subprocess
@@ -39,7 +40,7 @@ ACCESS_RE = re.compile(
 )
 REQUEST_RE = re.compile(r"^(?P<method>[A-Z]+) (?P<target>\S+) HTTP/[\d.]+$")
 API_IP_RE = re.compile(r"(?:from IP|IP) (?P<ip>[0-9a-fA-F:.]+)")
-FAIL2BAN_RE = re.compile(r"\] (?:Ban|Unban) (?P<ip>[0-9a-fA-F:.]+)\s*$")
+FAIL2BAN_RE = re.compile(r"\[(?P<jail>[^\]]+)\] (?:Ban|Unban) (?P<ip>[0-9a-fA-F:.]+)\s*$")
 
 PROBE_RE = re.compile(
     r"(?i)(?:^|/)("
@@ -49,7 +50,7 @@ PROBE_RE = re.compile(
     r")(?:$|[/?.])"
 )
 
-PROBE_COOLDOWN = 3600
+PROBE_SUMMARY_COOLDOWN = 1800
 AUTH_WINDOW = 600
 AUTH_THRESHOLD = 5
 RATE_WINDOW = 600
@@ -86,13 +87,15 @@ STATE_DEFAULTS = {
 class RunContext:
     def __init__(self) -> None:
         self.requests = 0
+        self.internal_requests = 0
         self.unique_ips: set[str] = set()
         self.ip_counts: Counter[str] = Counter()
         self.statuses: Counter[str] = Counter()
         self.paths_4xx: Counter[str] = Counter()
         self.paths_5xx: Counter[str] = Counter()
-        self.last_request: dict[str, str] = {}
-        self.probe_paths: dict[str, Counter[str]] = {}
+        self.probe_paths: Counter[str] = Counter()
+        self.probe_ips: Counter[str] = Counter()
+        self.sshd_bans = 0
 
 
 class Alerts:
@@ -135,12 +138,16 @@ def reset_daily_if_needed(state: dict, now: float) -> None:
         state["daily"] = {
             "date": today,
             "requests": 0,
+            "internal_requests": 0,
+            "sshd_bans": 0,
             "ips": [],
             "ip_counts": {},
             "status": {},
             "paths_4xx": {},
             "paths_5xx": {},
             "alerts": 0,
+            "alerts_sent": 0,
+            "alerts_suppressed": 0,
         }
 
 
@@ -204,6 +211,13 @@ def parse_access_line(line: str) -> dict | None:
     }
 
 
+def is_private_ip(value: str) -> bool:
+    try:
+        return ipaddress.ip_address(value).is_private
+    except ValueError:
+        return False
+
+
 def process_access(lines: list[str], ctx: RunContext, state: dict, alerts: Alerts, now: float) -> None:
     for line in lines:
         event = parse_access_line(line)
@@ -214,19 +228,22 @@ def process_access(lines: list[str], ctx: RunContext, state: dict, alerts: Alert
         path = event["path"]
         decoded = urllib.parse.unquote(path)
 
-        ctx.requests += 1
-        ctx.unique_ips.add(ip)
-        ctx.ip_counts[ip] += 1
-        ctx.statuses[status] += 1
-        ctx.last_request[ip] = truncate_text(event["request"], 120)
-
-        if status.startswith("4"):
-            ctx.paths_4xx[path] += 1
+        if is_private_ip(ip):
+            ctx.internal_requests += 1
+        else:
+            ctx.requests += 1
+            ctx.unique_ips.add(ip)
+            ctx.ip_counts[ip] += 1
+            ctx.statuses[status] += 1
+            if status.startswith("4"):
+                ctx.paths_4xx[path] += 1
         if status.startswith("5"):
             ctx.paths_5xx[path] += 1
 
         if PROBE_RE.search(decoded) or ".." in decoded:
-            ctx.probe_paths.setdefault(ip, Counter())[truncate_text(path, 120)] += 1
+            path_key = truncate_text(path, 120)
+            ctx.probe_paths[path_key] += 1
+            ctx.probe_ips[ip] += 1
 
         if path.lower().startswith("/api/auth/") and status in ("401", "403"):
             count = add_hit(state, f"auth:{ip}", now, AUTH_WINDOW)
@@ -276,16 +293,16 @@ def process_access(lines: list[str], ctx: RunContext, state: dict, alerts: Alert
                     SERVER_ERROR_COOLDOWN,
                 )
 
-    for ip, paths in ctx.probe_paths.items():
-        total = sum(paths.values())
-        top = ", ".join(f"{name} ({size})" for name, size in paths.most_common(5))
+    if ctx.probe_paths:
+        total = sum(ctx.probe_paths.values())
+        top_paths = ", ".join(f"{name} ({size})" for name, size in ctx.probe_paths.most_common(5))
+        top_ips = ", ".join(f"{name} ({size})" for name, size in ctx.probe_ips.most_common(5))
         alerts.add(
-            f"probe:{ip}",
+            "probe-summary",
             "Сканирование служебных путей",
-            ip,
-            f"Запросов: {total}\nПути: {top}",
-            PROBE_COOLDOWN,
-            ctx.last_request.get(ip, ""),
+            "—",
+            f"Запросов: {total}, IP: {len(ctx.probe_ips)}\nТоп IP: {top_ips}\nПути: {top_paths}",
+            PROBE_SUMMARY_COOLDOWN,
         )
 
 
@@ -417,18 +434,22 @@ def process_error_lines(lines: list[str], alerts: Alerts, now: float) -> None:
         )
 
 
-def process_fail2ban(lines: list[str], alerts: Alerts) -> None:
+def process_fail2ban(lines: list[str], alerts: Alerts, ctx: RunContext) -> None:
     for line in lines:
-        if "Ban " not in line and "Unban " not in line:
+        if " Ban " not in line:
             continue
         match = FAIL2BAN_RE.search(line.rstrip())
         if not match:
             continue
-        action = "забанен" if " Ban " in line else "разбанен"
+        jail = match.group("jail")
+        ip = match.group("ip")
+        if jail == "sshd":
+            ctx.sshd_bans += 1
+            continue
         alerts.add(
-            f"fail2ban:{match.group('ip')}:{action}:{int(time.time() // 60)}",
-            f"fail2ban: IP {action}",
-            match.group("ip"),
+            f"fail2ban:{jail}:{ip}:{int(time.time() // 60)}",
+            f"fail2ban [{jail}]: IP забанен",
+            ip,
             truncate_text(line, 160),
             0,
         )
@@ -480,11 +501,16 @@ def dispatch(items: list[dict], state: dict, logger, dry_run: bool, thread_setti
 
     daily = state.setdefault("daily", {})
     daily["alerts"] = daily.get("alerts", 0) + len(items)
+    messages = len(selected) + (1 if suppressed > 0 else 0)
+    daily["alerts_sent"] = daily.get("alerts_sent", 0) + messages
+    daily["alerts_suppressed"] = daily.get("alerts_suppressed", 0) + suppressed
 
 
 def merge_daily(state: dict, ctx: RunContext) -> None:
     daily = state.setdefault("daily", {})
     daily["requests"] = daily.get("requests", 0) + ctx.requests
+    daily["internal_requests"] = daily.get("internal_requests", 0) + ctx.internal_requests
+    daily["sshd_bans"] = daily.get("sshd_bans", 0) + ctx.sshd_bans
     ips = daily.setdefault("ips", [])
     ips.extend(ctx.unique_ips)
     if len(ips) > 5000:
@@ -620,16 +646,16 @@ def build_digest(state: dict) -> str:
 
     lines = [
         f"[Дайджест] Eltorto за {daily.get('date', '—')}",
-        f"Запросов: {daily.get('requests', 0)}, уникальных IP: {len(set(daily.get('ips', [])))}",
+        f"Запросов: {daily.get('requests', 0)} (внутренних: {daily.get('internal_requests', 0)}), уникальных IP: {len(set(daily.get('ips', [])))}",
         "Статусы: " + ", ".join(f"{code}: {count}" for code, count in sorted(statuses.items())),
         "Топ IP: " + (", ".join(f"{ip} ({count})" for ip, count in top_ips) or "—"),
         "Топ 4xx: " + (", ".join(f"{path} ({count})" for path, count in top_4xx) or "—"),
-        f"Алертов за сутки: {daily.get('alerts', 0)}",
+        f"События: {daily.get('alerts', 0)}, сообщений: {daily.get('alerts_sent', 0)}, подавлено: {daily.get('alerts_suppressed', 0)}",
         f"Диск: занято {used_disk / total_disk * 100:.0f}%, свободно {free_disk / 1024 ** 3:.1f} GB из {total_disk / 1024 ** 3:.1f} GB",
         f"Сертификат: {cert_days} дн." if cert_days is not None else "Сертификат: нет данных",
         f"Последний бэкап БД: {db_hours:.1f} ч назад" if db_hours is not None else "Бэкап БД: нет данных",
         f"Последний бэкап фото: {storage_hours:.1f} ч назад" if storage_hours is not None else "Бэкап фото: нет данных",
-        f"fail2ban, забанено: {bans}" if bans is not None else "fail2ban: нет данных",
+        f"fail2ban, забанено: {bans} (sshd за сутки: {daily.get('sshd_bans', 0)})" if bans is not None else "fail2ban: нет данных",
     ]
     return "\n".join(lines)
 
@@ -666,7 +692,7 @@ def main() -> int:
     process_error_lines(read_new_lines(nginx_dir / "error.log", state), alerts, now)
     for api_log in sorted(api_dir.glob("eltorto-*.log"), key=lambda item: item.stat().st_mtime)[-2:]:
         process_api_lines(read_new_lines(api_log, state), state, alerts, now)
-    process_fail2ban(read_new_lines(FAIL2BAN_LOG, state), alerts)
+    process_fail2ban(read_new_lines(FAIL2BAN_LOG, state), alerts, ctx)
     check_operations(alerts)
 
     merge_daily(state, ctx)
