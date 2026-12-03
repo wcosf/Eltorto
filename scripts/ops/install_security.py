@@ -126,7 +126,8 @@ def main() -> int:
 
     for source in sorted(FILTER_SOURCE.glob("*.conf")):
         target = FAIL2BAN_FILTER_DIR / source.name
-        shutil.copyfile(source, target)
+        content = source.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        target.write_text(content, encoding="utf-8", newline="\n")
         os.chmod(target, 0o644)
         print(f"installed {target}")
 
