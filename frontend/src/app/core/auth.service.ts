@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, finalize, of, shareReplay, tap } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, finalize, of, shareReplay, tap, throwError, timer } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 interface UserSession {
@@ -49,13 +49,26 @@ export class AuthService {
 
   refreshToken(): Observable<UserSession> {
     if (!this.refreshInFlight$) {
-      this.refreshInFlight$ = this.http.post<UserSession>(`${this.apiUrl}/refresh`, {}).pipe(
+      this.refreshInFlight$ = this.requestRefresh(2).pipe(
         tap(response => this.setSession(response)),
         finalize(() => this.refreshInFlight$ = null),
         shareReplay(1)
       );
     }
     return this.refreshInFlight$;
+  }
+
+  private requestRefresh(retries: number): Observable<UserSession> {
+    return this.http.post<UserSession>(`${this.apiUrl}/refresh`, {}).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status === 401 && retries > 0) {
+          return timer(300).pipe(
+            switchMap(() => this.requestRefresh(retries - 1))
+          );
+        }
+        return throwError(() => error);
+      })
+    );
   }
 
   private setSession(session: UserSession): void {
