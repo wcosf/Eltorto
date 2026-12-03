@@ -333,6 +333,12 @@ def process_api_lines(lines: list[str], state: dict, alerts: Alerts, now: float)
             continue
 
         if "[SYSTEM]" in line:
+            is_error = any(
+                marker in line
+                for marker in ("[ERR]", "[FTL]", "Unhandled exception", "error occurred", "terminated unexpectedly")
+            )
+            if not is_error:
+                continue
             alerts.add(
                 "system-error",
                 "Необработанная ошибка API",
